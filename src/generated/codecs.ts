@@ -64,6 +64,7 @@ const fieldsAPIError: FieldSpec[] = [
   { wire: 'type', name: 'type', codec: () => passthrough, required: true, nullable: false },
   { wire: 'details', name: 'details', codec: () => arrayOf(codecAPIErrorDetail), required: false, nullable: false },
   { wire: 'doc_url', name: 'docUrl', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'retryable', name: 'retryable', codec: () => passthrough, required: false, nullable: false },
 ];
 
 export const codecAPIError: Codec<models.APIError> = {
@@ -75,6 +76,7 @@ const fieldsAPIErrorDetail: FieldSpec[] = [
   { wire: 'code', name: 'code', codec: () => passthrough, required: true, nullable: false },
   { wire: 'field', name: 'field', codec: () => passthrough, required: true, nullable: false },
   { wire: 'message', name: 'message', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'constraint', name: 'constraint', codec: () => passthrough, required: false, nullable: false },
 ];
 
 export const codecAPIErrorDetail: Codec<models.APIErrorDetail> = {
@@ -423,6 +425,18 @@ export const codecCancelEmailResponse: Codec<models.CancelEmailResponse> = {
   decode: (value) => decodeObject(value, fieldsCancelEmailResponse) as unknown as models.CancelEmailResponse,
 };
 
+const fieldsConnectorCapabilityGrant: FieldSpec[] = [
+  { wire: 'capability', name: 'capability', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'domains', name: 'domains', codec: () => arrayOf(passthrough), required: true, nullable: true },
+  { wire: 'granted', name: 'granted', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'missing_scopes', name: 'missingScopes', codec: () => arrayOf(passthrough), required: true, nullable: false },
+];
+
+export const codecConnectorCapabilityGrant: Codec<models.ConnectorCapabilityGrant> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsConnectorCapabilityGrant),
+  decode: (value) => decodeObject(value, fieldsConnectorCapabilityGrant) as unknown as models.ConnectorCapabilityGrant,
+};
+
 const fieldsContact: FieldSpec[] = [
   { wire: 'created_at', name: 'createdAt', codec: () => dateTime, required: true, nullable: false },
   { wire: 'email', name: 'email', codec: () => passthrough, required: true, nullable: false },
@@ -433,8 +447,14 @@ const fieldsContact: FieldSpec[] = [
   { wire: 'tags', name: 'tags', codec: () => arrayOf(codecTag), required: true, nullable: false },
   { wire: 'updated_at', name: 'updatedAt', codec: () => dateTime, required: true, nullable: false },
   { wire: 'campaigns_received_count', name: 'campaignsReceivedCount', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'custom_field_sources', name: 'customFieldSources', codec: () => codecCustomFieldSources, required: false, nullable: false },
+  { wire: 'custom_fields', name: 'customFields', codec: () => codecCustomFieldValues, required: false, nullable: false },
   { wire: 'last_activity_at', name: 'lastActivityAt', codec: () => dateTime, required: false, nullable: true },
   { wire: 'name', name: 'name', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'status_changed_at', name: 'statusChangedAt', codec: () => dateTime, required: false, nullable: true },
+  { wire: 'status_reason', name: 'statusReason', codec: () => passthrough, required: false, nullable: true },
+  { wire: 'status_source', name: 'statusSource', codec: () => codecContactStatusSourceObject, required: false, nullable: true },
+  { wire: 'suppressions', name: 'suppressions', codec: () => arrayOf(codecSuppressionRecord), required: false, nullable: false },
 ];
 
 export const codecContact: Codec<models.Contact> = {
@@ -444,6 +464,10 @@ export const codecContact: Codec<models.Contact> = {
 
 const fieldsContactCreate: FieldSpec[] = [
   { wire: 'email', name: 'email', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'custom_field_sources', name: 'customFieldSources', codec: () => codecCustomFieldSourceWrites, required: false, nullable: false },
+  { wire: 'custom_fields', name: 'customFields', codec: () => codecCustomFieldValues, required: false, nullable: false },
+  { wire: 'custom_fields_add', name: 'customFieldsAdd', codec: () => codecCustomFieldMembership, required: false, nullable: false },
+  { wire: 'custom_fields_remove', name: 'customFieldsRemove', codec: () => codecCustomFieldMembership, required: false, nullable: false },
   { wire: 'name', name: 'name', codec: () => passthrough, required: false, nullable: false },
   { wire: 'tag_ids', name: 'tagIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
 ];
@@ -451,6 +475,417 @@ const fieldsContactCreate: FieldSpec[] = [
 export const codecContactCreate: Codec<models.ContactCreate> = {
   encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactCreate),
   decode: (value) => decodeObject(value, fieldsContactCreate) as unknown as models.ContactCreate,
+};
+
+const fieldsContactEventBatch: FieldSpec[] = [
+  { wire: 'accepted', name: 'accepted', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'duplicate', name: 'duplicate', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'environment', name: 'environment', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'expires_at', name: 'expiresAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'received_at', name: 'receivedAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'rejected', name: 'rejected', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'results', name: 'results', codec: () => arrayOf(codecContactEventResult), required: true, nullable: false },
+];
+
+export const codecContactEventBatch: Codec<models.ContactEventBatch> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventBatch),
+  decode: (value) => decodeObject(value, fieldsContactEventBatch) as unknown as models.ContactEventBatch,
+};
+
+const fieldsContactEventBatchRequest: FieldSpec[] = [
+  { wire: 'events', name: 'events', codec: () => arrayOf(codecContactEventInput), required: true, nullable: false },
+];
+
+export const codecContactEventBatchRequest: Codec<models.ContactEventBatchRequest> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventBatchRequest),
+  decode: (value) => decodeObject(value, fieldsContactEventBatchRequest) as unknown as models.ContactEventBatchRequest,
+};
+
+const fieldsContactEventCorrection: FieldSpec[] = [
+  { wire: 'event_id', name: 'eventId', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'expected_revision', name: 'expectedRevision', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'occurred_at', name: 'occurredAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'properties', name: 'properties', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'reason', name: 'reason', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecContactEventCorrection: Codec<models.ContactEventCorrection> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventCorrection),
+  decode: (value) => decodeObject(value, fieldsContactEventCorrection) as unknown as models.ContactEventCorrection,
+};
+
+const fieldsContactEventCoverage: FieldSpec[] = [
+  { wire: 'active', name: 'active', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'covered', name: 'covered', codec: () => arrayOf(codecContactEventCoverageInterval), required: true, nullable: false },
+  { wire: 'environment', name: 'environment', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'records', name: 'records', codec: () => arrayOf(codecContactEventCoverageRecord), required: true, nullable: false },
+];
+
+export const codecContactEventCoverage: Codec<models.ContactEventCoverage> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventCoverage),
+  decode: (value) => decodeObject(value, fieldsContactEventCoverage) as unknown as models.ContactEventCoverage,
+};
+
+const fieldsContactEventCoverageDeclaration: FieldSpec[] = [
+  { wire: 'ends_at', name: 'endsAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'kind', name: 'kind', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'reason', name: 'reason', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'starts_at', name: 'startsAt', codec: () => dateTime, required: true, nullable: false },
+];
+
+export const codecContactEventCoverageDeclaration: Codec<models.ContactEventCoverageDeclaration> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventCoverageDeclaration),
+  decode: (value) => decodeObject(value, fieldsContactEventCoverageDeclaration) as unknown as models.ContactEventCoverageDeclaration,
+};
+
+const fieldsContactEventCoverageInterval: FieldSpec[] = [
+  { wire: 'from', name: 'from', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'to', name: 'to', codec: () => dateTime, required: true, nullable: false },
+];
+
+export const codecContactEventCoverageInterval: Codec<models.ContactEventCoverageInterval> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventCoverageInterval),
+  decode: (value) => decodeObject(value, fieldsContactEventCoverageInterval) as unknown as models.ContactEventCoverageInterval,
+};
+
+const fieldsContactEventCoverageRecord: FieldSpec[] = [
+  { wire: 'created_at', name: 'createdAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'ends_at', name: 'endsAt', codec: () => dateTime, required: true, nullable: true },
+  { wire: 'kind', name: 'kind', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'reason', name: 'reason', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'starts_at', name: 'startsAt', codec: () => dateTime, required: true, nullable: false },
+];
+
+export const codecContactEventCoverageRecord: Codec<models.ContactEventCoverageRecord> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventCoverageRecord),
+  decode: (value) => decodeObject(value, fieldsContactEventCoverageRecord) as unknown as models.ContactEventCoverageRecord,
+};
+
+const fieldsContactEventInput: FieldSpec[] = [
+  { wire: 'backfill', name: 'backfill', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'contact_id', name: 'contactId', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'event_id', name: 'eventId', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'occurred_at', name: 'occurredAt', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'properties', name: 'properties', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'schema', name: 'schema', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecContactEventInput: Codec<models.ContactEventInput> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventInput),
+  decode: (value) => decodeObject(value, fieldsContactEventInput) as unknown as models.ContactEventInput,
+};
+
+const fieldsContactEventProducer: FieldSpec[] = [
+  { wire: 'api_key_ids', name: 'apiKeyIds', codec: () => arrayOf(passthrough), required: true, nullable: false },
+  { wire: 'created_at', name: 'createdAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'key', name: 'key', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'label', name: 'label', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'schema_ids', name: 'schemaIds', codec: () => arrayOf(passthrough), required: true, nullable: false },
+  { wire: 'updated_at', name: 'updatedAt', codec: () => dateTime, required: true, nullable: false },
+];
+
+export const codecContactEventProducer: Codec<models.ContactEventProducer> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventProducer),
+  decode: (value) => decodeObject(value, fieldsContactEventProducer) as unknown as models.ContactEventProducer,
+};
+
+const fieldsContactEventProducerCreate: FieldSpec[] = [
+  { wire: 'api_key_ids', name: 'apiKeyIds', codec: () => arrayOf(passthrough), required: true, nullable: false },
+  { wire: 'key', name: 'key', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'label', name: 'label', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'schema_ids', name: 'schemaIds', codec: () => arrayOf(passthrough), required: true, nullable: false },
+];
+
+export const codecContactEventProducerCreate: Codec<models.ContactEventProducerCreate> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventProducerCreate),
+  decode: (value) => decodeObject(value, fieldsContactEventProducerCreate) as unknown as models.ContactEventProducerCreate,
+};
+
+const fieldsContactEventProducerList: FieldSpec[] = [
+  { wire: 'data', name: 'data', codec: () => arrayOf(codecContactEventProducer), required: true, nullable: false },
+];
+
+export const codecContactEventProducerList: Codec<models.ContactEventProducerList> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventProducerList),
+  decode: (value) => decodeObject(value, fieldsContactEventProducerList) as unknown as models.ContactEventProducerList,
+};
+
+const fieldsContactEventProducerUpdate: FieldSpec[] = [
+  { wire: 'api_key_ids', name: 'apiKeyIds', codec: () => arrayOf(passthrough), required: true, nullable: false },
+  { wire: 'label', name: 'label', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'schema_ids', name: 'schemaIds', codec: () => arrayOf(passthrough), required: true, nullable: false },
+];
+
+export const codecContactEventProducerUpdate: Codec<models.ContactEventProducerUpdate> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventProducerUpdate),
+  decode: (value) => decodeObject(value, fieldsContactEventProducerUpdate) as unknown as models.ContactEventProducerUpdate,
+};
+
+const fieldsContactEventProperty: FieldSpec[] = [
+  { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'key', name: 'key', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'label', name: 'label', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'required', name: 'required', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'type', name: 'type', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'children', name: 'children', codec: () => arrayOf(codecContactEventProperty), required: false, nullable: false },
+  { wire: 'item_type', name: 'itemType', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'unit', name: 'unit', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'unit_property', name: 'unitProperty', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecContactEventProperty: Codec<models.ContactEventProperty> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventProperty),
+  decode: (value) => decodeObject(value, fieldsContactEventProperty) as unknown as models.ContactEventProperty,
+};
+
+const fieldsContactEventPropertyDefinition: FieldSpec[] = [
+  { wire: 'key', name: 'key', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'type', name: 'type', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'children', name: 'children', codec: () => arrayOf(codecContactEventPropertyDefinition), required: false, nullable: false },
+  { wire: 'item_type', name: 'itemType', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'label', name: 'label', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'required', name: 'required', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'unit', name: 'unit', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'unit_property', name: 'unitProperty', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecContactEventPropertyDefinition: Codec<models.ContactEventPropertyDefinition> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventPropertyDefinition),
+  decode: (value) => decodeObject(value, fieldsContactEventPropertyDefinition) as unknown as models.ContactEventPropertyDefinition,
+};
+
+const fieldsContactEventReceipt: FieldSpec[] = [
+  { wire: 'event_id', name: 'eventId', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'recorded_at', name: 'recordedAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'retracted', name: 'retracted', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'revision', name: 'revision', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecContactEventReceipt: Codec<models.ContactEventReceipt> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventReceipt),
+  decode: (value) => decodeObject(value, fieldsContactEventReceipt) as unknown as models.ContactEventReceipt,
+};
+
+const fieldsContactEventRejection: FieldSpec[] = [
+  { wire: 'code', name: 'code', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'constraint', name: 'constraint', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'field', name: 'field', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecContactEventRejection: Codec<models.ContactEventRejection> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventRejection),
+  decode: (value) => decodeObject(value, fieldsContactEventRejection) as unknown as models.ContactEventRejection,
+};
+
+const fieldsContactEventResult: FieldSpec[] = [
+  { wire: 'event_id', name: 'eventId', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'index', name: 'index', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'outcome', name: 'outcome', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'id', name: 'id', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'rejection', name: 'rejection', codec: () => codecContactEventRejection, required: false, nullable: false },
+  { wire: 'revision', name: 'revision', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecContactEventResult: Codec<models.ContactEventResult> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventResult),
+  decode: (value) => decodeObject(value, fieldsContactEventResult) as unknown as models.ContactEventResult,
+};
+
+const fieldsContactEventRetraction: FieldSpec[] = [
+  { wire: 'event_id', name: 'eventId', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'expected_revision', name: 'expectedRevision', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'reason', name: 'reason', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecContactEventRetraction: Codec<models.ContactEventRetraction> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventRetraction),
+  decode: (value) => decodeObject(value, fieldsContactEventRetraction) as unknown as models.ContactEventRetraction,
+};
+
+const fieldsContactEventSchema: FieldSpec[] = [
+  { wire: 'archived_at', name: 'archivedAt', codec: () => dateTime, required: true, nullable: true },
+  { wire: 'created_at', name: 'createdAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'description', name: 'description', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'key', name: 'key', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'label', name: 'label', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'last_received_at', name: 'lastReceivedAt', codec: () => dateTime, required: true, nullable: true },
+  { wire: 'properties', name: 'properties', codec: () => arrayOf(codecContactEventProperty), required: true, nullable: false },
+  { wire: 'revision', name: 'revision', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'state', name: 'state', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'updated_at', name: 'updatedAt', codec: () => dateTime, required: true, nullable: false },
+];
+
+export const codecContactEventSchema: Codec<models.ContactEventSchema> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventSchema),
+  decode: (value) => decodeObject(value, fieldsContactEventSchema) as unknown as models.ContactEventSchema,
+};
+
+const fieldsContactEventSchemaCreate: FieldSpec[] = [
+  { wire: 'key', name: 'key', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'label', name: 'label', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'description', name: 'description', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'properties', name: 'properties', codec: () => arrayOf(codecContactEventPropertyDefinition), required: false, nullable: false },
+];
+
+export const codecContactEventSchemaCreate: Codec<models.ContactEventSchemaCreate> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventSchemaCreate),
+  decode: (value) => decodeObject(value, fieldsContactEventSchemaCreate) as unknown as models.ContactEventSchemaCreate,
+};
+
+const fieldsContactEventSchemaGrant: FieldSpec[] = [
+  { wire: 'permissions', name: 'permissions', codec: () => codecContactEventSchemaPermissions, required: true, nullable: false },
+  { wire: 'subject_id', name: 'subjectId', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'subject_kind', name: 'subjectKind', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecContactEventSchemaGrant: Codec<models.ContactEventSchemaGrant> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventSchemaGrant),
+  decode: (value) => decodeObject(value, fieldsContactEventSchemaGrant) as unknown as models.ContactEventSchemaGrant,
+};
+
+const fieldsContactEventSchemaGrants: FieldSpec[] = [
+  { wire: 'grants', name: 'grants', codec: () => arrayOf(codecContactEventSchemaGrant), required: true, nullable: false },
+];
+
+export const codecContactEventSchemaGrants: Codec<models.ContactEventSchemaGrants> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventSchemaGrants),
+  decode: (value) => decodeObject(value, fieldsContactEventSchemaGrants) as unknown as models.ContactEventSchemaGrants,
+};
+
+const fieldsContactEventSchemaListResponse: FieldSpec[] = [
+  { wire: 'data', name: 'data', codec: () => arrayOf(codecContactEventSchema), required: true, nullable: false },
+  { wire: 'has_more', name: 'hasMore', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'next_cursor', name: 'nextCursor', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecContactEventSchemaListResponse: Codec<models.ContactEventSchemaListResponse> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventSchemaListResponse),
+  decode: (value) => decodeObject(value, fieldsContactEventSchemaListResponse) as unknown as models.ContactEventSchemaListResponse,
+};
+
+const fieldsContactEventSchemaPermissions: FieldSpec[] = [
+  { wire: 'read_values', name: 'readValues', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'use', name: 'use', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecContactEventSchemaPermissions: Codec<models.ContactEventSchemaPermissions> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventSchemaPermissions),
+  decode: (value) => decodeObject(value, fieldsContactEventSchemaPermissions) as unknown as models.ContactEventSchemaPermissions,
+};
+
+const fieldsContactEventSchemaRevise: FieldSpec[] = [
+  { wire: 'expected_revision', name: 'expectedRevision', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'label', name: 'label', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'description', name: 'description', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'properties', name: 'properties', codec: () => arrayOf(codecContactEventPropertyDefinition), required: false, nullable: false },
+];
+
+export const codecContactEventSchemaRevise: Codec<models.ContactEventSchemaRevise> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventSchemaRevise),
+  decode: (value) => decodeObject(value, fieldsContactEventSchemaRevise) as unknown as models.ContactEventSchemaRevise,
+};
+
+const fieldsContactEventSchemaRevision: FieldSpec[] = [
+  { wire: 'created_at', name: 'createdAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'properties', name: 'properties', codec: () => arrayOf(codecContactEventProperty), required: true, nullable: false },
+  { wire: 'revision', name: 'revision', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecContactEventSchemaRevision: Codec<models.ContactEventSchemaRevision> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventSchemaRevision),
+  decode: (value) => decodeObject(value, fieldsContactEventSchemaRevision) as unknown as models.ContactEventSchemaRevision,
+};
+
+const fieldsContactEventSchemaRevisionList: FieldSpec[] = [
+  { wire: 'data', name: 'data', codec: () => arrayOf(codecContactEventSchemaRevision), required: true, nullable: false },
+];
+
+export const codecContactEventSchemaRevisionList: Codec<models.ContactEventSchemaRevisionList> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactEventSchemaRevisionList),
+  decode: (value) => decodeObject(value, fieldsContactEventSchemaRevisionList) as unknown as models.ContactEventSchemaRevisionList,
+};
+
+const fieldsContactExport: FieldSpec[] = [
+  { wire: 'created_at', name: 'createdAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'field_ids', name: 'fieldIds', codec: () => arrayOf(passthrough), required: true, nullable: false },
+  { wire: 'format', name: 'format', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'processed', name: 'processed', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'status', name: 'status', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'completed_at', name: 'completedAt', codec: () => dateTime, required: false, nullable: true },
+  { wire: 'error', name: 'error', codec: () => passthrough, required: false, nullable: true },
+  { wire: 'file', name: 'file', codec: () => codecContactExportFileObject, required: false, nullable: true },
+];
+
+export const codecContactExport: Codec<models.ContactExport> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactExport),
+  decode: (value) => decodeObject(value, fieldsContactExport) as unknown as models.ContactExport,
+};
+
+const fieldsContactExportCreate: FieldSpec[] = [
+  { wire: 'format', name: 'format', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'contact_ids', name: 'contactIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
+  { wire: 'field_ids', name: 'fieldIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
+];
+
+export const codecContactExportCreate: Codec<models.ContactExportCreate> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactExportCreate),
+  decode: (value) => decodeObject(value, fieldsContactExportCreate) as unknown as models.ContactExportCreate,
+};
+
+const fieldsContactExportFile: FieldSpec[] = [
+  { wire: 'bytes', name: 'bytes', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'expires_at', name: 'expiresAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'filename', name: 'filename', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecContactExportFile: Codec<models.ContactExportFile> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactExportFile),
+  decode: (value) => decodeObject(value, fieldsContactExportFile) as unknown as models.ContactExportFile,
+};
+
+const fieldsContactExportFileObject: FieldSpec[] = [
+  { wire: 'bytes', name: 'bytes', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'expires_at', name: 'expiresAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'filename', name: 'filename', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecContactExportFileObject: Codec<models.ContactExportFileObject> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactExportFileObject),
+  decode: (value) => decodeObject(value, fieldsContactExportFileObject) as unknown as models.ContactExportFileObject,
+};
+
+const fieldsContactFieldsChangedEventData: FieldSpec[] = [
+  { wire: 'activation', name: 'activation', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'actor', name: 'actor', codec: () => codecCustomFieldActor, required: true, nullable: false },
+  { wire: 'changes', name: 'changes', codec: () => arrayOf(codecContactFieldsChangedEventDataChangesItemObject), required: true, nullable: false },
+  { wire: 'committed_at', name: 'committedAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'contact_id', name: 'contactId', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'contact_version', name: 'contactVersion', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'operation_id', name: 'operationId', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'schema_version', name: 'schemaVersion', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'source', name: 'source', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecContactFieldsChangedEventData: Codec<models.ContactFieldsChangedEventData> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactFieldsChangedEventData),
+  decode: (value) => decodeObject(value, fieldsContactFieldsChangedEventData) as unknown as models.ContactFieldsChangedEventData,
+};
+
+const fieldsContactFieldsChangedEventDataChangesItemObject: FieldSpec[] = [
+  { wire: 'field_id', name: 'fieldId', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'key', name: 'key', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'after', name: 'after', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'before', name: 'before', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecContactFieldsChangedEventDataChangesItemObject: Codec<models.ContactFieldsChangedEventDataChangesItemObject> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactFieldsChangedEventDataChangesItemObject),
+  decode: (value) => decodeObject(value, fieldsContactFieldsChangedEventDataChangesItemObject) as unknown as models.ContactFieldsChangedEventDataChangesItemObject,
 };
 
 const fieldsContactListResponse: FieldSpec[] = [
@@ -464,8 +899,203 @@ export const codecContactListResponse: Codec<models.ContactListResponse> = {
   decode: (value) => decodeObject(value, fieldsContactListResponse) as unknown as models.ContactListResponse,
 };
 
+const fieldsContactPackageField: FieldSpec[] = [
+  { wire: 'grants', name: 'grants', codec: () => arrayOf(codecContactPackageGrant), required: true, nullable: false },
+  { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'key', name: 'key', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'label', name: 'label', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'options', name: 'options', codec: () => arrayOf(codecContactPackageOption), required: true, nullable: false },
+  { wire: 'owner_kind', name: 'ownerKind', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'type', name: 'type', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecContactPackageField: Codec<models.ContactPackageField> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactPackageField),
+  decode: (value) => decodeObject(value, fieldsContactPackageField) as unknown as models.ContactPackageField,
+};
+
+const fieldsContactPackageGrant: FieldSpec[] = [
+  { wire: 'permissions', name: 'permissions', codec: () => codecCustomFieldPermissions, required: true, nullable: false },
+  { wire: 'role', name: 'role', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecContactPackageGrant: Codec<models.ContactPackageGrant> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactPackageGrant),
+  decode: (value) => decodeObject(value, fieldsContactPackageGrant) as unknown as models.ContactPackageGrant,
+};
+
+const fieldsContactPackageOption: FieldSpec[] = [
+  { wire: 'key', name: 'key', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'label', name: 'label', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'retired', name: 'retired', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecContactPackageOption: Codec<models.ContactPackageOption> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactPackageOption),
+  decode: (value) => decodeObject(value, fieldsContactPackageOption) as unknown as models.ContactPackageOption,
+};
+
+const fieldsContactPredicate: FieldSpec[] = [
+  { wire: 'birthday', name: 'birthday', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'children', name: 'children', codec: () => arrayOf(codecContactPredicate), required: false, nullable: false },
+  { wire: 'date', name: 'date', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'decimal', name: 'decimal', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'field', name: 'field', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'field_id', name: 'fieldId', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'item_field_id', name: 'itemFieldId', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'match', name: 'match', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'number', name: 'number', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'operator', name: 'operator', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'text', name: 'text', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'time', name: 'time', codec: () => dateTime, required: false, nullable: false },
+  { wire: 'upper_date', name: 'upperDate', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'upper_decimal', name: 'upperDecimal', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'upper_number', name: 'upperNumber', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'upper_time', name: 'upperTime', codec: () => dateTime, required: false, nullable: false },
+  { wire: 'values', name: 'values', codec: () => arrayOf(passthrough), required: false, nullable: false },
+  { wire: 'window', name: 'window', codec: () => codecContactPredicateWindowObject, required: false, nullable: false },
+];
+
+export const codecContactPredicate: Codec<models.ContactPredicate> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactPredicate),
+  decode: (value) => decodeObject(value, fieldsContactPredicate) as unknown as models.ContactPredicate,
+};
+
+const fieldsContactPredicateWindowObject: FieldSpec[] = [
+  { wire: 'amount', name: 'amount', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'unit', name: 'unit', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecContactPredicateWindowObject: Codec<models.ContactPredicateWindowObject> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactPredicateWindowObject),
+  decode: (value) => decodeObject(value, fieldsContactPredicateWindowObject) as unknown as models.ContactPredicateWindowObject,
+};
+
+const fieldsContactRestore: FieldSpec[] = [
+  { wire: 'conflicts', name: 'conflicts', codec: () => arrayOf(codecContactRestoreConflict), required: true, nullable: false },
+  { wire: 'contacts', name: 'contacts', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'exported_at', name: 'exportedAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'fields', name: 'fields', codec: () => arrayOf(codecContactRestoreField), required: true, nullable: false },
+  { wire: 'job', name: 'job', codec: () => codecFieldJob, required: true, nullable: false },
+  { wire: 'package_fields', name: 'packageFields', codec: () => arrayOf(codecContactPackageField), required: true, nullable: false },
+];
+
+export const codecContactRestore: Codec<models.ContactRestore> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactRestore),
+  decode: (value) => decodeObject(value, fieldsContactRestore) as unknown as models.ContactRestore,
+};
+
+const fieldsContactRestoreConfirm: FieldSpec[] = [
+  { wire: 'accept_failed_rows', name: 'acceptFailedRows', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'activation', name: 'activation', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecContactRestoreConfirm: Codec<models.ContactRestoreConfirm> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactRestoreConfirm),
+  decode: (value) => decodeObject(value, fieldsContactRestoreConfirm) as unknown as models.ContactRestoreConfirm,
+};
+
+const fieldsContactRestoreConflict: FieldSpec[] = [
+  { wire: 'code', name: 'code', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'constraint', name: 'constraint', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'key', name: 'key', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'source_id', name: 'sourceId', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'options', name: 'options', codec: () => arrayOf(passthrough), required: false, nullable: false },
+];
+
+export const codecContactRestoreConflict: Codec<models.ContactRestoreConflict> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactRestoreConflict),
+  decode: (value) => decodeObject(value, fieldsContactRestoreConflict) as unknown as models.ContactRestoreConflict,
+};
+
+const fieldsContactRestoreField: FieldSpec[] = [
+  { wire: 'action', name: 'action', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'source_id', name: 'sourceId', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'add_options', name: 'addOptions', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'field_id', name: 'fieldId', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'grants', name: 'grants', codec: () => arrayOf(codecContactRestoreGrant), required: false, nullable: false },
+  { wire: 'key', name: 'key', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecContactRestoreField: Codec<models.ContactRestoreField> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactRestoreField),
+  decode: (value) => decodeObject(value, fieldsContactRestoreField) as unknown as models.ContactRestoreField,
+};
+
+const fieldsContactRestoreGrant: FieldSpec[] = [
+  { wire: 'role', name: 'role', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'to', name: 'to', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecContactRestoreGrant: Codec<models.ContactRestoreGrant> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactRestoreGrant),
+  decode: (value) => decodeObject(value, fieldsContactRestoreGrant) as unknown as models.ContactRestoreGrant,
+};
+
+const fieldsContactRestorePlan: FieldSpec[] = [
+  { wire: 'fields', name: 'fields', codec: () => arrayOf(codecContactRestoreField), required: true, nullable: false },
+];
+
+export const codecContactRestorePlan: Codec<models.ContactRestorePlan> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactRestorePlan),
+  decode: (value) => decodeObject(value, fieldsContactRestorePlan) as unknown as models.ContactRestorePlan,
+};
+
+const fieldsContactSearchRequest: FieldSpec[] = [
+  { wire: 'custom_fields', name: 'customFields', codec: () => arrayOf(passthrough), required: false, nullable: false },
+  { wire: 'ending_before', name: 'endingBefore', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'limit', name: 'limit', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'sort_field', name: 'sortField', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'sort_order', name: 'sortOrder', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'starting_after', name: 'startingAfter', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'where', name: 'where', codec: () => codecContactPredicate, required: false, nullable: false },
+];
+
+export const codecContactSearchRequest: Codec<models.ContactSearchRequest> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactSearchRequest),
+  decode: (value) => decodeObject(value, fieldsContactSearchRequest) as unknown as models.ContactSearchRequest,
+};
+
+const fieldsContactStatusChangedEventData: FieldSpec[] = [
+  { wire: 'changed_at', name: 'changedAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'contact_id', name: 'contactId', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'email', name: 'email', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'previous_status', name: 'previousStatus', codec: () => passthrough, required: true, nullable: true },
+  { wire: 'reason', name: 'reason', codec: () => passthrough, required: true, nullable: true },
+  { wire: 'sequence', name: 'sequence', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'source', name: 'source', codec: () => codecContactStatusChangedEventDataSourceObject, required: true, nullable: true },
+  { wire: 'status', name: 'status', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecContactStatusChangedEventData: Codec<models.ContactStatusChangedEventData> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactStatusChangedEventData),
+  decode: (value) => decodeObject(value, fieldsContactStatusChangedEventData) as unknown as models.ContactStatusChangedEventData,
+};
+
+const fieldsContactStatusChangedEventDataSourceObject: FieldSpec[] = [
+];
+
+export const codecContactStatusChangedEventDataSourceObject: Codec<models.ContactStatusChangedEventDataSourceObject> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactStatusChangedEventDataSourceObject),
+  decode: (value) => decodeObject(value, fieldsContactStatusChangedEventDataSourceObject) as unknown as models.ContactStatusChangedEventDataSourceObject,
+};
+
+const fieldsContactStatusSourceObject: FieldSpec[] = [
+];
+
+export const codecContactStatusSourceObject: Codec<models.ContactStatusSourceObject> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactStatusSourceObject),
+  decode: (value) => decodeObject(value, fieldsContactStatusSourceObject) as unknown as models.ContactStatusSourceObject,
+};
+
 const fieldsContactUpdate: FieldSpec[] = [
+  { wire: 'add_tag_ids', name: 'addTagIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
+  { wire: 'custom_field_sources', name: 'customFieldSources', codec: () => codecCustomFieldSourceWrites, required: false, nullable: false },
+  { wire: 'custom_fields', name: 'customFields', codec: () => codecCustomFieldValues, required: false, nullable: false },
+  { wire: 'custom_fields_add', name: 'customFieldsAdd', codec: () => codecCustomFieldMembership, required: false, nullable: false },
+  { wire: 'custom_fields_remove', name: 'customFieldsRemove', codec: () => codecCustomFieldMembership, required: false, nullable: false },
   { wire: 'name', name: 'name', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'remove_tag_ids', name: 'removeTagIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
   { wire: 'tag_ids', name: 'tagIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
 ];
 
@@ -475,13 +1105,385 @@ export const codecContactUpdate: Codec<models.ContactUpdate> = {
 };
 
 const fieldsContactUpsert: FieldSpec[] = [
+  { wire: 'add_tag_ids', name: 'addTagIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
+  { wire: 'custom_field_sources', name: 'customFieldSources', codec: () => codecCustomFieldSourceWrites, required: false, nullable: false },
+  { wire: 'custom_fields', name: 'customFields', codec: () => codecCustomFieldValues, required: false, nullable: false },
+  { wire: 'custom_fields_add', name: 'customFieldsAdd', codec: () => codecCustomFieldMembership, required: false, nullable: false },
+  { wire: 'custom_fields_remove', name: 'customFieldsRemove', codec: () => codecCustomFieldMembership, required: false, nullable: false },
   { wire: 'name', name: 'name', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'remove_tag_ids', name: 'removeTagIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
   { wire: 'tag_ids', name: 'tagIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
 ];
 
 export const codecContactUpsert: Codec<models.ContactUpsert> = {
   encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactUpsert),
   decode: (value) => decodeObject(value, fieldsContactUpsert) as unknown as models.ContactUpsert,
+};
+
+const fieldsCreateContactRestoreBodyObject: FieldSpec[] = [
+  { wire: 'file', name: 'file', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecCreateContactRestoreBodyObject: Codec<models.CreateContactRestoreBodyObject> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCreateContactRestoreBodyObject),
+  decode: (value) => decodeObject(value, fieldsCreateContactRestoreBodyObject) as unknown as models.CreateContactRestoreBodyObject,
+};
+
+const fieldsCreatePreferenceLinkBodyObject: FieldSpec[] = [
+  { wire: 'form_key', name: 'formKey', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecCreatePreferenceLinkBodyObject: Codec<models.CreatePreferenceLinkBodyObject> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCreatePreferenceLinkBodyObject),
+  decode: (value) => decodeObject(value, fieldsCreatePreferenceLinkBodyObject) as unknown as models.CreatePreferenceLinkBodyObject,
+};
+
+const fieldsCustomField: FieldSpec[] = [
+  { wire: 'access', name: 'access', codec: () => codecCustomFieldPermissions, required: true, nullable: false },
+  { wire: 'archived_at', name: 'archivedAt', codec: () => dateTime, required: true, nullable: true },
+  { wire: 'children', name: 'children', codec: () => arrayOf(codecCustomField), required: true, nullable: false },
+  { wire: 'constraints', name: 'constraints', codec: () => codecCustomFieldConstraints, required: true, nullable: false },
+  { wire: 'created_at', name: 'createdAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'description', name: 'description', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'group', name: 'group', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'internal_only', name: 'internalOnly', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'key', name: 'key', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'kind', name: 'kind', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'label', name: 'label', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'lifecycle', name: 'lifecycle', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'options', name: 'options', codec: () => arrayOf(codecCustomFieldOption), required: true, nullable: false },
+  { wire: 'parent_id', name: 'parentId', codec: () => passthrough, required: true, nullable: true },
+  { wire: 'path', name: 'path', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'permitted_operations', name: 'permittedOperations', codec: () => arrayOf(passthrough), required: true, nullable: false },
+  { wire: 'position', name: 'position', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'type', name: 'type', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'updated_at', name: 'updatedAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'version', name: 'version', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'item_type', name: 'itemType', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'pending_constraints', name: 'pendingConstraints', codec: () => codecCustomFieldConstraints, required: false, nullable: false },
+  { wire: 'preset', name: 'preset', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecCustomField: Codec<models.CustomField> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomField),
+  decode: (value) => decodeObject(value, fieldsCustomField) as unknown as models.CustomField,
+};
+
+const fieldsCustomFieldActor: FieldSpec[] = [
+  { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'kind', name: 'kind', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecCustomFieldActor: Codec<models.CustomFieldActor> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldActor),
+  decode: (value) => decodeObject(value, fieldsCustomFieldActor) as unknown as models.CustomFieldActor,
+};
+
+const fieldsCustomFieldChildAdd: FieldSpec[] = [
+  { wire: 'key', name: 'key', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'label', name: 'label', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'type', name: 'type', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'children', name: 'children', codec: () => arrayOf(codecCustomFieldChildCreate), required: false, nullable: false },
+  { wire: 'constraints', name: 'constraints', codec: () => codecCustomFieldConstraints, required: false, nullable: false },
+  { wire: 'description', name: 'description', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'item_type', name: 'itemType', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'options', name: 'options', codec: () => arrayOf(codecCustomFieldOptionCreate), required: false, nullable: false },
+  { wire: 'parent_id', name: 'parentId', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecCustomFieldChildAdd: Codec<models.CustomFieldChildAdd> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldChildAdd),
+  decode: (value) => decodeObject(value, fieldsCustomFieldChildAdd) as unknown as models.CustomFieldChildAdd,
+};
+
+const fieldsCustomFieldChildCreate: FieldSpec[] = [
+  { wire: 'key', name: 'key', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'label', name: 'label', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'type', name: 'type', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'children', name: 'children', codec: () => arrayOf(codecCustomFieldChildCreate), required: false, nullable: false },
+  { wire: 'constraints', name: 'constraints', codec: () => codecCustomFieldConstraints, required: false, nullable: false },
+  { wire: 'description', name: 'description', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'item_type', name: 'itemType', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'options', name: 'options', codec: () => arrayOf(codecCustomFieldOptionCreate), required: false, nullable: false },
+];
+
+export const codecCustomFieldChildCreate: Codec<models.CustomFieldChildCreate> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldChildCreate),
+  decode: (value) => decodeObject(value, fieldsCustomFieldChildCreate) as unknown as models.CustomFieldChildCreate,
+};
+
+const fieldsCustomFieldConstraints: FieldSpec[] = [
+  { wire: 'max_length', name: 'maxLength', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'max_selected', name: 'maxSelected', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'maximum', name: 'maximum', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'min_selected', name: 'minSelected', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'minimum', name: 'minimum', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'scale', name: 'scale', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecCustomFieldConstraints: Codec<models.CustomFieldConstraints> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldConstraints),
+  decode: (value) => decodeObject(value, fieldsCustomFieldConstraints) as unknown as models.CustomFieldConstraints,
+};
+
+const fieldsCustomFieldConstraintViolation: FieldSpec[] = [
+  { wire: 'code', name: 'code', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'constraint', name: 'constraint', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'contact_id', name: 'contactId', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'email', name: 'email', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'value', name: 'value', codec: () => passthrough, required: true, nullable: true },
+];
+
+export const codecCustomFieldConstraintViolation: Codec<models.CustomFieldConstraintViolation> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldConstraintViolation),
+  decode: (value) => decodeObject(value, fieldsCustomFieldConstraintViolation) as unknown as models.CustomFieldConstraintViolation,
+};
+
+const fieldsCustomFieldConstraintViolationList: FieldSpec[] = [
+  { wire: 'data', name: 'data', codec: () => arrayOf(codecCustomFieldConstraintViolation), required: true, nullable: false },
+  { wire: 'total', name: 'total', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'next_cursor', name: 'nextCursor', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecCustomFieldConstraintViolationList: Codec<models.CustomFieldConstraintViolationList> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldConstraintViolationList),
+  decode: (value) => decodeObject(value, fieldsCustomFieldConstraintViolationList) as unknown as models.CustomFieldConstraintViolationList,
+};
+
+const fieldsCustomFieldCreate: FieldSpec[] = [
+  { wire: 'key', name: 'key', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'label', name: 'label', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'type', name: 'type', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'children', name: 'children', codec: () => arrayOf(codecCustomFieldChildCreate), required: false, nullable: false },
+  { wire: 'constraints', name: 'constraints', codec: () => codecCustomFieldConstraints, required: false, nullable: false },
+  { wire: 'description', name: 'description', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'group', name: 'group', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'internal_only', name: 'internalOnly', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'item_type', name: 'itemType', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'options', name: 'options', codec: () => arrayOf(codecCustomFieldOptionCreate), required: false, nullable: false },
+  { wire: 'preset', name: 'preset', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecCustomFieldCreate: Codec<models.CustomFieldCreate> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldCreate),
+  decode: (value) => decodeObject(value, fieldsCustomFieldCreate) as unknown as models.CustomFieldCreate,
+};
+
+const fieldsCustomFieldGrant: FieldSpec[] = [
+  { wire: 'permissions', name: 'permissions', codec: () => codecCustomFieldPermissions, required: true, nullable: false },
+  { wire: 'subject_id', name: 'subjectId', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'subject_kind', name: 'subjectKind', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecCustomFieldGrant: Codec<models.CustomFieldGrant> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldGrant),
+  decode: (value) => decodeObject(value, fieldsCustomFieldGrant) as unknown as models.CustomFieldGrant,
+};
+
+const fieldsCustomFieldGrants: FieldSpec[] = [
+  { wire: 'grants', name: 'grants', codec: () => arrayOf(codecCustomFieldGrant), required: true, nullable: false },
+];
+
+export const codecCustomFieldGrants: Codec<models.CustomFieldGrants> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldGrants),
+  decode: (value) => decodeObject(value, fieldsCustomFieldGrants) as unknown as models.CustomFieldGrants,
+};
+
+const fieldsCustomFieldHistory: FieldSpec[] = [
+  { wire: 'data', name: 'data', codec: () => arrayOf(codecCustomFieldRevision), required: true, nullable: false },
+  { wire: 'has_more', name: 'hasMore', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'next_cursor', name: 'nextCursor', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecCustomFieldHistory: Codec<models.CustomFieldHistory> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldHistory),
+  decode: (value) => decodeObject(value, fieldsCustomFieldHistory) as unknown as models.CustomFieldHistory,
+};
+
+const fieldsCustomFieldLimits: FieldSpec[] = [
+  { wire: 'description_max_length', name: 'descriptionMaxLength', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'group_max_length', name: 'groupMaxLength', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'key_max_length', name: 'keyMaxLength', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'label_max_length', name: 'labelMaxLength', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'option_label_max_length', name: 'optionLabelMaxLength', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'options_per_field', name: 'optionsPerField', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecCustomFieldLimits: Codec<models.CustomFieldLimits> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldLimits),
+  decode: (value) => decodeObject(value, fieldsCustomFieldLimits) as unknown as models.CustomFieldLimits,
+};
+
+const fieldsCustomFieldListResponse: FieldSpec[] = [
+  { wire: 'data', name: 'data', codec: () => arrayOf(codecCustomField), required: true, nullable: false },
+  { wire: 'has_more', name: 'hasMore', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'next_cursor', name: 'nextCursor', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecCustomFieldListResponse: Codec<models.CustomFieldListResponse> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldListResponse),
+  decode: (value) => decodeObject(value, fieldsCustomFieldListResponse) as unknown as models.CustomFieldListResponse,
+};
+
+const fieldsCustomFieldMembership: FieldSpec[] = [
+];
+
+export const codecCustomFieldMembership: Codec<models.CustomFieldMembership> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldMembership),
+  decode: (value) => decodeObject(value, fieldsCustomFieldMembership) as unknown as models.CustomFieldMembership,
+};
+
+const fieldsCustomFieldOption: FieldSpec[] = [
+  { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'key', name: 'key', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'label', name: 'label', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'position', name: 'position', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'retired', name: 'retired', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'retired_at', name: 'retiredAt', codec: () => dateTime, required: true, nullable: true },
+];
+
+export const codecCustomFieldOption: Codec<models.CustomFieldOption> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldOption),
+  decode: (value) => decodeObject(value, fieldsCustomFieldOption) as unknown as models.CustomFieldOption,
+};
+
+const fieldsCustomFieldOptionCreate: FieldSpec[] = [
+  { wire: 'key', name: 'key', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'label', name: 'label', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecCustomFieldOptionCreate: Codec<models.CustomFieldOptionCreate> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldOptionCreate),
+  decode: (value) => decodeObject(value, fieldsCustomFieldOptionCreate) as unknown as models.CustomFieldOptionCreate,
+};
+
+const fieldsCustomFieldOptionOrder: FieldSpec[] = [
+  { wire: 'option_ids', name: 'optionIds', codec: () => arrayOf(passthrough), required: true, nullable: false },
+];
+
+export const codecCustomFieldOptionOrder: Codec<models.CustomFieldOptionOrder> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldOptionOrder),
+  decode: (value) => decodeObject(value, fieldsCustomFieldOptionOrder) as unknown as models.CustomFieldOptionOrder,
+};
+
+const fieldsCustomFieldOptionUpdate: FieldSpec[] = [
+  { wire: 'label', name: 'label', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecCustomFieldOptionUpdate: Codec<models.CustomFieldOptionUpdate> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldOptionUpdate),
+  decode: (value) => decodeObject(value, fieldsCustomFieldOptionUpdate) as unknown as models.CustomFieldOptionUpdate,
+};
+
+const fieldsCustomFieldPermissions: FieldSpec[] = [
+  { wire: 'export', name: 'export_', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'personalize', name: 'personalize', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'read', name: 'read', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'write', name: 'write', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecCustomFieldPermissions: Codec<models.CustomFieldPermissions> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldPermissions),
+  decode: (value) => decodeObject(value, fieldsCustomFieldPermissions) as unknown as models.CustomFieldPermissions,
+};
+
+const fieldsCustomFieldRevision: FieldSpec[] = [
+  { wire: 'actor', name: 'actor', codec: () => codecCustomFieldActor, required: true, nullable: false },
+  { wire: 'committed_at', name: 'committedAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'contact_id', name: 'contactId', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'contact_version', name: 'contactVersion', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'field_id', name: 'fieldId', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'field_key', name: 'fieldKey', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'operation_id', name: 'operationId', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'source', name: 'source', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'after', name: 'after', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'before', name: 'before', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecCustomFieldRevision: Codec<models.CustomFieldRevision> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldRevision),
+  decode: (value) => decodeObject(value, fieldsCustomFieldRevision) as unknown as models.CustomFieldRevision,
+};
+
+const fieldsCustomFieldSource: FieldSpec[] = [
+  { wire: 'committed_at', name: 'committedAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'observed_at', name: 'observedAt', codec: () => dateTime, required: true, nullable: true },
+  { wire: 'ownership_version', name: 'ownershipVersion', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'revision', name: 'revision', codec: () => passthrough, required: true, nullable: true },
+  { wire: 'source', name: 'source', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'source_id', name: 'sourceId', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'stale', name: 'stale', codec: () => passthrough, required: true, nullable: true },
+];
+
+export const codecCustomFieldSource: Codec<models.CustomFieldSource> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldSource),
+  decode: (value) => decodeObject(value, fieldsCustomFieldSource) as unknown as models.CustomFieldSource,
+};
+
+const fieldsCustomFieldSources: FieldSpec[] = [
+];
+
+export const codecCustomFieldSources: Codec<models.CustomFieldSources> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldSources),
+  decode: (value) => decodeObject(value, fieldsCustomFieldSources) as unknown as models.CustomFieldSources,
+};
+
+const fieldsCustomFieldSourceWrite: FieldSpec[] = [
+  { wire: 'observed_at', name: 'observedAt', codec: () => dateTime, required: false, nullable: false },
+  { wire: 'ownership_version', name: 'ownershipVersion', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'revision', name: 'revision', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecCustomFieldSourceWrite: Codec<models.CustomFieldSourceWrite> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldSourceWrite),
+  decode: (value) => decodeObject(value, fieldsCustomFieldSourceWrite) as unknown as models.CustomFieldSourceWrite,
+};
+
+const fieldsCustomFieldSourceWrites: FieldSpec[] = [
+];
+
+export const codecCustomFieldSourceWrites: Codec<models.CustomFieldSourceWrites> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldSourceWrites),
+  decode: (value) => decodeObject(value, fieldsCustomFieldSourceWrites) as unknown as models.CustomFieldSourceWrites,
+};
+
+const fieldsCustomFieldUpdate: FieldSpec[] = [
+  { wire: 'constraints', name: 'constraints', codec: () => codecCustomFieldConstraints, required: false, nullable: false },
+  { wire: 'description', name: 'description', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'group', name: 'group', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'internal_only', name: 'internalOnly', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'label', name: 'label', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'position', name: 'position', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecCustomFieldUpdate: Codec<models.CustomFieldUpdate> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldUpdate),
+  decode: (value) => decodeObject(value, fieldsCustomFieldUpdate) as unknown as models.CustomFieldUpdate,
+};
+
+const fieldsCustomFieldUsage: FieldSpec[] = [
+  { wire: 'active', name: 'active', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'active_limit', name: 'activeLimit', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'limits', name: 'limits', codec: () => codecCustomFieldLimits, required: true, nullable: false },
+  { wire: 'retained', name: 'retained', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'retained_limit', name: 'retainedLimit', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'warning', name: 'warning', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'warning_percent', name: 'warningPercent', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecCustomFieldUsage: Codec<models.CustomFieldUsage> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldUsage),
+  decode: (value) => decodeObject(value, fieldsCustomFieldUsage) as unknown as models.CustomFieldUsage,
+};
+
+const fieldsCustomFieldValues: FieldSpec[] = [
+];
+
+export const codecCustomFieldValues: Codec<models.CustomFieldValues> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldValues),
+  decode: (value) => decodeObject(value, fieldsCustomFieldValues) as unknown as models.CustomFieldValues,
 };
 
 const fieldsDnsRecord: FieldSpec[] = [
@@ -595,10 +1597,13 @@ export const codecDomainUpdateOpenTrackingObject: Codec<models.DomainUpdateOpenT
 const fieldsEmail: FieldSpec[] = [
   { wire: 'created_at', name: 'createdAt', codec: () => dateTime, required: true, nullable: false },
   { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'pre_rendered', name: 'preRendered', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'purpose', name: 'purpose', codec: () => passthrough, required: true, nullable: false },
   { wire: 'status', name: 'status', codec: () => passthrough, required: true, nullable: false },
   { wire: 'updated_at', name: 'updatedAt', codec: () => dateTime, required: true, nullable: false },
   { wire: 'batch_id', name: 'batchId', codec: () => passthrough, required: false, nullable: false },
   { wire: 'bcc', name: 'bcc', codec: () => arrayOf(passthrough), required: false, nullable: false },
+  { wire: 'cancellation', name: 'cancellation', codec: () => codecEmailCancellationObject, required: false, nullable: false },
   { wire: 'cc', name: 'cc', codec: () => arrayOf(passthrough), required: false, nullable: false },
   { wire: 'click_count', name: 'clickCount', codec: () => passthrough, required: false, nullable: false },
   { wire: 'delivery_time_ms', name: 'deliveryTimeMs', codec: () => passthrough, required: false, nullable: false },
@@ -673,9 +1678,26 @@ export const codecEmailBatchResult: Codec<models.EmailBatchResult> = {
   decode: (value) => decodeObject(value, fieldsEmailBatchResult) as unknown as models.EmailBatchResult,
 };
 
+const fieldsEmailCancellation: FieldSpec[] = [
+  { wire: 'reason', name: 'reason', codec: () => passthrough, required: true, nullable: true },
+];
+
+export const codecEmailCancellation: Codec<models.EmailCancellation> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsEmailCancellation),
+  decode: (value) => decodeObject(value, fieldsEmailCancellation) as unknown as models.EmailCancellation,
+};
+
+const fieldsEmailCancellationObject: FieldSpec[] = [
+  { wire: 'reason', name: 'reason', codec: () => passthrough, required: true, nullable: true },
+];
+
+export const codecEmailCancellationObject: Codec<models.EmailCancellationObject> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsEmailCancellationObject),
+  decode: (value) => decodeObject(value, fieldsEmailCancellationObject) as unknown as models.EmailCancellationObject,
+};
+
 const fieldsEmailCreate: FieldSpec[] = [
   { wire: 'from', name: 'from', codec: () => codecMailboxAddress, required: true, nullable: false },
-  { wire: 'subject', name: 'subject', codec: () => passthrough, required: true, nullable: false },
   { wire: 'to', name: 'to', codec: () => codecEmailCreateTo, required: true, nullable: false },
   { wire: 'allow_duplicate', name: 'allowDuplicate', codec: () => passthrough, required: false, nullable: false },
   { wire: 'attachments', name: 'attachments', codec: () => arrayOf(codecEmailCreateAttachmentsItem), required: false, nullable: false },
@@ -683,10 +1705,14 @@ const fieldsEmailCreate: FieldSpec[] = [
   { wire: 'cc', name: 'cc', codec: () => codecEmailCreateCc, required: false, nullable: false },
   { wire: 'headers', name: 'headers', codec: () => mapOf(passthrough), required: false, nullable: false },
   { wire: 'html', name: 'html', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'idempotency_key', name: 'idempotencyKey', codec: () => passthrough, required: false, nullable: false },
   { wire: 'metadata', name: 'metadata', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'pre_rendered', name: 'preRendered', codec: () => passthrough, required: false, nullable: false },
   { wire: 'preflight', name: 'preflight', codec: () => codecPreflightOptions, required: false, nullable: false },
+  { wire: 'purpose', name: 'purpose', codec: () => passthrough, required: false, nullable: false },
   { wire: 'reply_to', name: 'replyTo', codec: () => codecMailboxAddress, required: false, nullable: false },
   { wire: 'scheduled_at', name: 'scheduledAt', codec: () => dateTime, required: false, nullable: false },
+  { wire: 'subject', name: 'subject', codec: () => passthrough, required: false, nullable: false },
   { wire: 'tags', name: 'tags', codec: () => arrayOf(passthrough), required: false, nullable: false },
   { wire: 'template_data', name: 'templateData', codec: () => mapOf(passthrough), required: false, nullable: false },
   { wire: 'template_id', name: 'templateId', codec: () => passthrough, required: false, nullable: false },
@@ -808,6 +1834,79 @@ export const codecEventListResponse: Codec<models.EventListResponse> = {
   decode: (value) => decodeObject(value, fieldsEventListResponse) as unknown as models.EventListResponse,
 };
 
+const fieldsFieldJob: FieldSpec[] = [
+  { wire: 'activation', name: 'activation', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'conflicted', name: 'conflicted', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'created_at', name: 'createdAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'failed', name: 'failed', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'kind', name: 'kind', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'processed', name: 'processed', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'source', name: 'source', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'status', name: 'status', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'total', name: 'total', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'cancelled_at', name: 'cancelledAt', codec: () => dateTime, required: false, nullable: true },
+  { wire: 'completed_at', name: 'completedAt', codec: () => dateTime, required: false, nullable: true },
+  { wire: 'confirmed_at', name: 'confirmedAt', codec: () => dateTime, required: false, nullable: true },
+  { wire: 'undo_expires_at', name: 'undoExpiresAt', codec: () => dateTime, required: false, nullable: true },
+  { wire: 'undoable', name: 'undoable', codec: () => passthrough, required: false, nullable: true },
+  { wire: 'undoes_operation_id', name: 'undoesOperationId', codec: () => passthrough, required: false, nullable: true },
+];
+
+export const codecFieldJob: Codec<models.FieldJob> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsFieldJob),
+  decode: (value) => decodeObject(value, fieldsFieldJob) as unknown as models.FieldJob,
+};
+
+const fieldsFieldJobCreate: FieldSpec[] = [
+  { wire: 'items', name: 'items', codec: () => arrayOf(codecFieldJobItem), required: true, nullable: false },
+  { wire: 'activation', name: 'activation', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'dry_run', name: 'dryRun', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecFieldJobCreate: Codec<models.FieldJobCreate> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsFieldJobCreate),
+  decode: (value) => decodeObject(value, fieldsFieldJobCreate) as unknown as models.FieldJobCreate,
+};
+
+const fieldsFieldJobItem: FieldSpec[] = [
+  { wire: 'contact_id', name: 'contactId', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'custom_fields', name: 'customFields', codec: () => codecCustomFieldValues, required: false, nullable: false },
+  { wire: 'custom_fields_add', name: 'customFieldsAdd', codec: () => codecCustomFieldMembership, required: false, nullable: false },
+  { wire: 'custom_fields_remove', name: 'customFieldsRemove', codec: () => codecCustomFieldMembership, required: false, nullable: false },
+  { wire: 'email', name: 'email', codec: () => passthrough, required: false, nullable: false },
+];
+
+export const codecFieldJobItem: Codec<models.FieldJobItem> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsFieldJobItem),
+  decode: (value) => decodeObject(value, fieldsFieldJobItem) as unknown as models.FieldJobItem,
+};
+
+const fieldsFieldJobResult: FieldSpec[] = [
+  { wire: 'position', name: 'position', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'state', name: 'state', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'contact_id', name: 'contactId', codec: () => passthrough, required: false, nullable: true },
+  { wire: 'contact_version', name: 'contactVersion', codec: () => passthrough, required: false, nullable: true },
+  { wire: 'email', name: 'email', codec: () => passthrough, required: false, nullable: true },
+  { wire: 'error', name: 'error', codec: () => passthrough, required: false, nullable: true },
+  { wire: 'error_code', name: 'errorCode', codec: () => passthrough, required: false, nullable: true },
+];
+
+export const codecFieldJobResult: Codec<models.FieldJobResult> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsFieldJobResult),
+  decode: (value) => decodeObject(value, fieldsFieldJobResult) as unknown as models.FieldJobResult,
+};
+
+const fieldsFieldJobResultList: FieldSpec[] = [
+  { wire: 'data', name: 'data', codec: () => arrayOf(codecFieldJobResult), required: true, nullable: false },
+  { wire: 'next_after', name: 'nextAfter', codec: () => passthrough, required: false, nullable: true },
+];
+
+export const codecFieldJobResultList: Codec<models.FieldJobResultList> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsFieldJobResultList),
+  decode: (value) => decodeObject(value, fieldsFieldJobResultList) as unknown as models.FieldJobResultList,
+};
+
 const fieldsInboundEmail: FieldSpec[] = [
   { wire: 'attachment_count', name: 'attachmentCount', codec: () => passthrough, required: true, nullable: false },
   { wire: 'domain_id', name: 'domainId', codec: () => passthrough, required: true, nullable: false },
@@ -865,6 +1964,40 @@ export const codecInboundEmailListResponse: Codec<models.InboundEmailListRespons
   decode: (value) => decodeObject(value, fieldsInboundEmailListResponse) as unknown as models.InboundEmailListResponse,
 };
 
+const fieldsIntegrationContext: FieldSpec[] = [
+  { wire: 'api_key', name: 'apiKey', codec: () => codecIntegrationContextApiKeyObject, required: true, nullable: false },
+  { wire: 'capabilities', name: 'capabilities', codec: () => arrayOf(codecConnectorCapabilityGrant), required: true, nullable: false },
+  { wire: 'domain_restrictions', name: 'domainRestrictions', codec: () => mapOf(arrayOf(passthrough)), required: true, nullable: false },
+  { wire: 'scopes', name: 'scopes', codec: () => arrayOf(passthrough), required: true, nullable: false },
+  { wire: 'workspace', name: 'workspace', codec: () => codecIntegrationContextWorkspaceObject, required: true, nullable: false },
+];
+
+export const codecIntegrationContext: Codec<models.IntegrationContext> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsIntegrationContext),
+  decode: (value) => decodeObject(value, fieldsIntegrationContext) as unknown as models.IntegrationContext,
+};
+
+const fieldsIntegrationContextApiKeyObject: FieldSpec[] = [
+  { wire: 'environment', name: 'environment', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'name', name: 'name', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecIntegrationContextApiKeyObject: Codec<models.IntegrationContextApiKeyObject> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsIntegrationContextApiKeyObject),
+  decode: (value) => decodeObject(value, fieldsIntegrationContextApiKeyObject) as unknown as models.IntegrationContextApiKeyObject,
+};
+
+const fieldsIntegrationContextWorkspaceObject: FieldSpec[] = [
+  { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'name', name: 'name', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecIntegrationContextWorkspaceObject: Codec<models.IntegrationContextWorkspaceObject> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsIntegrationContextWorkspaceObject),
+  decode: (value) => decodeObject(value, fieldsIntegrationContextWorkspaceObject) as unknown as models.IntegrationContextWorkspaceObject,
+};
+
 export const codecMailboxAddress: Codec<models.MailboxAddress> = {
   encode: (value) => {
     if (typeof value === 'string') return value;
@@ -883,6 +2016,16 @@ const fieldsMailboxAddressValue: FieldSpec[] = [
 export const codecMailboxAddressValue: Codec<models.MailboxAddressValue> = {
   encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsMailboxAddressValue),
   decode: (value) => decodeObject(value, fieldsMailboxAddressValue) as unknown as models.MailboxAddressValue,
+};
+
+const fieldsPreferenceLink: FieldSpec[] = [
+  { wire: 'expires_at', name: 'expiresAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'url', name: 'url', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecPreferenceLink: Codec<models.PreferenceLink> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsPreferenceLink),
+  decode: (value) => decodeObject(value, fieldsPreferenceLink) as unknown as models.PreferenceLink,
 };
 
 const fieldsPreflightOptions: FieldSpec[] = [
@@ -904,6 +2047,34 @@ const fieldsPreflightResult: FieldSpec[] = [
 export const codecPreflightResult: Codec<models.PreflightResult> = {
   encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsPreflightResult),
   decode: (value) => decodeObject(value, fieldsPreflightResult) as unknown as models.PreflightResult,
+};
+
+const fieldsSendingCapacity: FieldSpec[] = [
+  { wire: 'expected_to_expire', name: 'expectedToExpire', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'expires_after_hours', name: 'expiresAfterHours', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'providers', name: 'providers', codec: () => arrayOf(codecSendingCapacityProvider), required: true, nullable: false },
+  { wire: 'sent_by', name: 'sentBy', codec: () => dateTime, required: true, nullable: true },
+  { wire: 'waiting', name: 'waiting', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecSendingCapacity: Codec<models.SendingCapacity> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSendingCapacity),
+  decode: (value) => decodeObject(value, fieldsSendingCapacity) as unknown as models.SendingCapacity,
+};
+
+const fieldsSendingCapacityProvider: FieldSpec[] = [
+  { wire: 'expected_to_expire', name: 'expectedToExpire', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'level', name: 'level', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'provider', name: 'provider', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'sending', name: 'sending', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'sent_by', name: 'sentBy', codec: () => dateTime, required: true, nullable: true },
+  { wire: 'sent_last_24_hours', name: 'sentLast24Hours', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'waiting', name: 'waiting', codec: () => passthrough, required: true, nullable: false },
+];
+
+export const codecSendingCapacityProvider: Codec<models.SendingCapacityProvider> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSendingCapacityProvider),
+  decode: (value) => decodeObject(value, fieldsSendingCapacityProvider) as unknown as models.SendingCapacityProvider,
 };
 
 const fieldsSpamCheckDetails: FieldSpec[] = [
@@ -963,7 +2134,13 @@ const fieldsSuppression: FieldSpec[] = [
   { wire: 'created_at', name: 'createdAt', codec: () => dateTime, required: true, nullable: false },
   { wire: 'email', name: 'email', codec: () => passthrough, required: true, nullable: false },
   { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'origin', name: 'origin', codec: () => codecSuppressionOriginObject, required: true, nullable: true },
   { wire: 'reason', name: 'reason', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'scope', name: 'scope', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'source', name: 'source', codec: () => codecSuppressionSourceObject, required: true, nullable: true },
+  { wire: 'suppressed_until', name: 'suppressedUntil', codec: () => dateTime, required: true, nullable: true },
+  { wire: 'temporary', name: 'temporary', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'updated_at', name: 'updatedAt', codec: () => dateTime, required: true, nullable: false },
 ];
 
 export const codecSuppression: Codec<models.Suppression> = {
@@ -983,14 +2160,69 @@ export const codecSuppressionCreate: Codec<models.SuppressionCreate> = {
 const fieldsSuppressionDetail: FieldSpec[] = [
   { wire: 'email', name: 'email', codec: () => passthrough, required: true, nullable: false },
   { wire: 'suppressed', name: 'suppressed', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'suppressions', name: 'suppressions', codec: () => arrayOf(codecSuppressionRecord), required: true, nullable: false },
   { wire: 'bounce_history', name: 'bounceHistory', codec: () => arrayOf(codecBounceHistoryEntry), required: false, nullable: false },
   { wire: 'created_at', name: 'createdAt', codec: () => dateTime, required: false, nullable: false },
+  { wire: 'origin', name: 'origin', codec: () => codecSuppressionDetailOriginObject, required: false, nullable: true },
   { wire: 'reason', name: 'reason', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'scope', name: 'scope', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'source', name: 'source', codec: () => codecSuppressionDetailSourceObject, required: false, nullable: true },
+  { wire: 'suppressed_until', name: 'suppressedUntil', codec: () => dateTime, required: false, nullable: true },
+  { wire: 'temporary', name: 'temporary', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'updated_at', name: 'updatedAt', codec: () => dateTime, required: false, nullable: false },
 ];
 
 export const codecSuppressionDetail: Codec<models.SuppressionDetail> = {
   encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionDetail),
   decode: (value) => decodeObject(value, fieldsSuppressionDetail) as unknown as models.SuppressionDetail,
+};
+
+const fieldsSuppressionDetailOriginObject: FieldSpec[] = [
+];
+
+export const codecSuppressionDetailOriginObject: Codec<models.SuppressionDetailOriginObject> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionDetailOriginObject),
+  decode: (value) => decodeObject(value, fieldsSuppressionDetailOriginObject) as unknown as models.SuppressionDetailOriginObject,
+};
+
+const fieldsSuppressionDetailSourceObject: FieldSpec[] = [
+];
+
+export const codecSuppressionDetailSourceObject: Codec<models.SuppressionDetailSourceObject> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionDetailSourceObject),
+  decode: (value) => decodeObject(value, fieldsSuppressionDetailSourceObject) as unknown as models.SuppressionDetailSourceObject,
+};
+
+const fieldsSuppressionEventData: FieldSpec[] = [
+  { wire: 'email', name: 'email', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'origin', name: 'origin', codec: () => codecSuppressionEventDataOriginObject, required: true, nullable: true },
+  { wire: 'reason', name: 'reason', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'scope', name: 'scope', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'source', name: 'source', codec: () => codecSuppressionEventDataSourceObject, required: true, nullable: true },
+  { wire: 'temporary', name: 'temporary', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'created_at', name: 'createdAt', codec: () => dateTime, required: false, nullable: false },
+  { wire: 'suppressed_until', name: 'suppressedUntil', codec: () => dateTime, required: false, nullable: false },
+];
+
+export const codecSuppressionEventData: Codec<models.SuppressionEventData> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionEventData),
+  decode: (value) => decodeObject(value, fieldsSuppressionEventData) as unknown as models.SuppressionEventData,
+};
+
+const fieldsSuppressionEventDataOriginObject: FieldSpec[] = [
+];
+
+export const codecSuppressionEventDataOriginObject: Codec<models.SuppressionEventDataOriginObject> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionEventDataOriginObject),
+  decode: (value) => decodeObject(value, fieldsSuppressionEventDataOriginObject) as unknown as models.SuppressionEventDataOriginObject,
+};
+
+const fieldsSuppressionEventDataSourceObject: FieldSpec[] = [
+];
+
+export const codecSuppressionEventDataSourceObject: Codec<models.SuppressionEventDataSourceObject> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionEventDataSourceObject),
+  decode: (value) => decodeObject(value, fieldsSuppressionEventDataSourceObject) as unknown as models.SuppressionEventDataSourceObject,
 };
 
 const fieldsSuppressionListResponse: FieldSpec[] = [
@@ -1002,6 +2234,54 @@ const fieldsSuppressionListResponse: FieldSpec[] = [
 export const codecSuppressionListResponse: Codec<models.SuppressionListResponse> = {
   encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionListResponse),
   decode: (value) => decodeObject(value, fieldsSuppressionListResponse) as unknown as models.SuppressionListResponse,
+};
+
+const fieldsSuppressionOriginObject: FieldSpec[] = [
+];
+
+export const codecSuppressionOriginObject: Codec<models.SuppressionOriginObject> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionOriginObject),
+  decode: (value) => decodeObject(value, fieldsSuppressionOriginObject) as unknown as models.SuppressionOriginObject,
+};
+
+const fieldsSuppressionRecord: FieldSpec[] = [
+  { wire: 'created_at', name: 'createdAt', codec: () => dateTime, required: true, nullable: false },
+  { wire: 'origin', name: 'origin', codec: () => codecSuppressionRecordOriginObject, required: true, nullable: true },
+  { wire: 'reason', name: 'reason', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'scope', name: 'scope', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'source', name: 'source', codec: () => codecSuppressionRecordSourceObject, required: true, nullable: true },
+  { wire: 'suppressed_until', name: 'suppressedUntil', codec: () => dateTime, required: true, nullable: true },
+  { wire: 'temporary', name: 'temporary', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'updated_at', name: 'updatedAt', codec: () => dateTime, required: true, nullable: false },
+];
+
+export const codecSuppressionRecord: Codec<models.SuppressionRecord> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionRecord),
+  decode: (value) => decodeObject(value, fieldsSuppressionRecord) as unknown as models.SuppressionRecord,
+};
+
+const fieldsSuppressionRecordOriginObject: FieldSpec[] = [
+];
+
+export const codecSuppressionRecordOriginObject: Codec<models.SuppressionRecordOriginObject> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionRecordOriginObject),
+  decode: (value) => decodeObject(value, fieldsSuppressionRecordOriginObject) as unknown as models.SuppressionRecordOriginObject,
+};
+
+const fieldsSuppressionRecordSourceObject: FieldSpec[] = [
+];
+
+export const codecSuppressionRecordSourceObject: Codec<models.SuppressionRecordSourceObject> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionRecordSourceObject),
+  decode: (value) => decodeObject(value, fieldsSuppressionRecordSourceObject) as unknown as models.SuppressionRecordSourceObject,
+};
+
+const fieldsSuppressionSourceObject: FieldSpec[] = [
+];
+
+export const codecSuppressionSourceObject: Codec<models.SuppressionSourceObject> = {
+  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionSourceObject),
+  decode: (value) => decodeObject(value, fieldsSuppressionSourceObject) as unknown as models.SuppressionSourceObject,
 };
 
 const fieldsTag: FieldSpec[] = [
@@ -1211,6 +2491,7 @@ const fieldsWebhook: FieldSpec[] = [
   { wire: 'events', name: 'events', codec: () => arrayOf(passthrough), required: true, nullable: false },
   { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
   { wire: 'url', name: 'url', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'custom_field_ids', name: 'customFieldIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
   { wire: 'description', name: 'description', codec: () => passthrough, required: false, nullable: false },
   { wire: 'disabled_at', name: 'disabledAt', codec: () => dateTime, required: false, nullable: true },
   { wire: 'disabled_reason', name: 'disabledReason', codec: () => passthrough, required: false, nullable: true },
@@ -1245,6 +2526,7 @@ export const codecWebhookBulkReplayResponse: Codec<models.WebhookBulkReplayRespo
 const fieldsWebhookCreateRequest: FieldSpec[] = [
   { wire: 'events', name: 'events', codec: () => arrayOf(passthrough), required: true, nullable: false },
   { wire: 'url', name: 'url', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'custom_field_ids', name: 'customFieldIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
   { wire: 'description', name: 'description', codec: () => passthrough, required: false, nullable: false },
   { wire: 'domain_ids', name: 'domainIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
   { wire: 'secret', name: 'secret', codec: () => passthrough, required: false, nullable: false },
@@ -1262,6 +2544,7 @@ const fieldsWebhookCreateResponse: FieldSpec[] = [
   { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
   { wire: 'secret', name: 'secret', codec: () => passthrough, required: true, nullable: false },
   { wire: 'url', name: 'url', codec: () => passthrough, required: true, nullable: false },
+  { wire: 'custom_field_ids', name: 'customFieldIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
   { wire: 'description', name: 'description', codec: () => passthrough, required: false, nullable: false },
   { wire: 'domain_ids', name: 'domainIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
   { wire: 'updated_at', name: 'updatedAt', codec: () => dateTime, required: false, nullable: false },
@@ -1326,6 +2609,7 @@ export const codecWebhookRotateSecretResponse: Codec<models.WebhookRotateSecretR
 
 const fieldsWebhookUpdateRequest: FieldSpec[] = [
   { wire: 'active', name: 'active', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'custom_field_ids', name: 'customFieldIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
   { wire: 'description', name: 'description', codec: () => passthrough, required: false, nullable: false },
   { wire: 'domain_ids', name: 'domainIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
   { wire: 'events', name: 'events', codec: () => arrayOf(passthrough), required: false, nullable: false },

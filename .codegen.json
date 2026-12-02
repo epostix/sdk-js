@@ -1,22 +1,24 @@
 {
   "generator": "epostix-codegen",
   "spec": {
-    "raw_sha256": "54379af3745df1d6ff6e25c0a00105eefcc7887a70aaf39db0998e3ffce4a8a7",
-    "contract_sha256": "8bf52ce46c813c19a334353438be0aa57e581a6b4a81fa6c03ccb6c8c36d47e0"
+    "raw_sha256": "30b7669e4008412a4391da7630943648ace16a7e4375ca0dfd99fd552a5346b5",
+    "contract_sha256": "043858ab1893435aaad37a01cad3857e5d8fc6a2ba23cc8e7aef6793f8d4832c"
   },
-  "ir_sha256": "b6ce8bbe98f47fad49e3c929de5d8094da77a2144ec228074cbb5dc87fcb1193",
+  "ir_sha256": "f58d14613d98b7f01e2de5b1d20b9dc5133771846ed6f9ae3d81908e5de39bbb",
   "files": {
-    "src/generated/models.ts": "080d7709e52c3d89d2e9a0576882592de5629b085b30dfe932047dddd5128109",
-    "src/generated/codecs.ts": "5448f0d267510806656c61e6673f88b9fa7b9fe9aa100dc77a6efab843260b44",
-    "src/generated/operations.ts": "9eac4f37f043972dcb1bb3737012b378722b19af0632420194183ea88a86e14a",
+    "src/generated/models.ts": "3e044d7ef677258e76f810e5175bfbe67000d1efc6636c77d9521a32f402d7d6",
+    "src/generated/codecs.ts": "58a308a001056417de33c69f41606d6e02b3d4315206d0c65ee39fc94b32a0f4",
+    "src/generated/operations.ts": "a5841a219251f1653bb890b8c15867914242a3eba78954b55777c2f2cee39030",
     "src/generated/resources/analytics.ts": "aad82df57bde6ef35e72f2422078138a00946f23f1c5eec04d90d5b0ca59bb2a",
-    "src/generated/resources/apiKeys.ts": "3d242ff4c398b68a9f9660fc749dd26c2481bb3f15cb4b69cdd17f25c9504876",
+    "src/generated/resources/apiKeys.ts": "c6a1f3ced054cac8e417a398e3871a2b96fae9d3238cd94a8eabbeb005c34513",
     "src/generated/resources/attachments.ts": "ac809a1097c3b8d89b9010e3f12305e69a927d70f9d41c963973134854c248d2",
     "src/generated/resources/broadcasts.ts": "3614a8151b16294060d03a51f0b87d0f99f86f01fe8af0bbcfeeb8e15fcc1c49",
-    "src/generated/resources/contacts.ts": "6b87f3a72f3a3974b756c8c5ea4b876d3dbdd7382778bdde7299bf4f5595beeb",
-    "src/generated/resources/domains.ts": "fd30473e463c16bcfa4017c063a0098d3d7dddbd10a5d1efc33fa5a09edd75dd",
-    "src/generated/resources/emails.ts": "c66cea4f66df2ba7006b8660a1dc8be569d5ca07ae39b88cbcc05480e3ab2f09",
-    "src/generated/resources/events.ts": "ba9ad292f9e7a0bd4cc680e779f95a14e8582053c93ac2a5e7ce1ea9a967fac8",
+    "src/generated/resources/contactEvents.ts": "199ba1d94aea78b4836c8c0637d4a37b5ce5b32b0b53abaf4a88551773a20bb9",
+    "src/generated/resources/contacts.ts": "c0c7f0bd7b290d91640851615bc6d658ea28d7bbb1cf7d58dfdd6a961044a698",
+    "src/generated/resources/customFields.ts": "196cec01199a0110ae2adf75b543b51196add33629fde1b565ee35165c8098c6",
+    "src/generated/resources/domains.ts": "32096fcdd82346b38054e42ce4d6f59630425f419ef4b2864b61fac5aa60e302",
+    "src/generated/resources/emails.ts": "6f5b01682027eca259e31d6c0a1e327703cd52fea6e5baff28698761d439d2a1",
+    "src/generated/resources/events.ts": "956246f79acb8c50e506d080457e80451e2b676f60d7c786c587fa92cca78beb",
     "src/generated/resources/inbound.ts": "3e7029ffe0e741eeb54f92b22cd19d76dd78065e2eb5fe0c19bbffd899e7fbad",
     "src/generated/resources/suppressions.ts": "c908086ce0b084daefd06b24ee8abbeec3c10d69793cb609a74195f47ac7fd5d",
     "src/generated/resources/tags.ts": "0c989a1b985a478fbeee7127265cbe720f0bd247b35ebae9c598625a5c64dea2",
@@ -24,6 +26,6 @@
     "src/generated/resources/templates-versions.ts": "68e2aa61706bcaed8e383f10c99731aa926ed7f56bd15b5a9b14cd6708d462e0",
     "src/generated/resources/webhooks.ts": "d7e66be9e7046a85a9c06d4c5c35e8aa8227c499f2296af724b8cde4df727cc7",
     "src/generated/resources/webhooks-logs.ts": "ab8988382db32addac99da3dc9ef40444d79ad07bd189bd78064abafd7a66e62",
-    "src/generated/index.ts": "c35c25cfc13f727518518906f2e8ed3104d7ff68aaf679a6ece23d288559fe1d"
+    "src/generated/index.ts": "52acf79be5712aef9e37963b92b2163120f7dd5656408e7899da1e945f5de128"
   }
 }

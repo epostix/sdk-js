@@ -4,7 +4,9 @@ import { AnalyticsResource } from './resources/analytics.ts';
 import { ApiKeysResource } from './resources/apiKeys.ts';
 import { AttachmentsResource } from './resources/attachments.ts';
 import { BroadcastsResource } from './resources/broadcasts.ts';
+import { ContactEventsResource } from './resources/contactEvents.ts';
 import { ContactsResource } from './resources/contacts.ts';
+import { CustomFieldsResource } from './resources/customFields.ts';
 import { DomainsResource } from './resources/domains.ts';
 import { EmailsResource } from './resources/emails.ts';
 import { EventsResource } from './resources/events.ts';
@@ -42,7 +44,9 @@ export function buildResources(transport: EpostixTransport) {
     apiKeys: new ApiKeysResource(transport),
     attachments: new AttachmentsResource(transport),
     broadcasts: new BroadcastsResource(transport),
+    contactEvents: new ContactEventsResource(transport),
     contacts: new ContactsResource(transport),
+    customFields: new CustomFieldsResource(transport),
     domains: new DomainsResource(transport),
     emails: new EmailsResource(transport),
     events: new EventsResource(transport),

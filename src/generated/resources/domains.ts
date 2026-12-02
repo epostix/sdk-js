@@ -46,6 +46,14 @@ export class DomainsResource {
     }, options);
   }
 
+  async getDomainSendingCapacity(domainId: string, options?: RequestOptions): Promise<models.SendingCapacity> {
+    return this.transport.execute(operations.getDomainSendingCapacity, {
+      path: [domainId],
+      encode: undefined,
+      decode: codecs.codecSendingCapacity,
+    }, options);
+  }
+
   async listDomains(params?: ListDomainsParams, options?: RequestOptions): Promise<models.DomainListResponse> {
     return this.transport.execute(operations.listDomains, {
       query: params,

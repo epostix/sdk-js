@@ -14,6 +14,7 @@ export interface ListEventsParams {
   endingBefore?: string;
   eventType?: models.ListEventsEventType;
   emailId?: string;
+  sendId?: string;
   domainId?: string;
   to?: string;
   from?: string;

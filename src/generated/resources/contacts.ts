@@ -8,6 +8,17 @@ import * as models from '../models.ts';
 import * as codecs from '../codecs.ts';
 import { operations } from '../operations.ts';
 
+export interface ListContactCustomFieldHistoryParams {
+  limit?: number;
+  startingAfter?: string;
+}
+
+export interface ListContactRestoreResultsParams {
+  state?: models.FieldJobResultState;
+  after?: number;
+  limit?: number;
+}
+
 export interface ListContactsParams {
   limit?: number;
   startingAfter?: string;
@@ -18,6 +29,21 @@ export interface ListContactsParams {
   tagId?: string;
   createdAfter?: Date;
   createdBefore?: Date;
+  customFields?: string[];
+}
+
+export interface ListFieldJobResultsParams {
+  state?: models.FieldJobResultState;
+  after?: number;
+  limit?: number;
+}
+
+export interface UpdateContactParams {
+  ifMatch?: string;
+}
+
+export interface UpsertContactParams {
+  ifMatch?: string;
 }
 
 export class ContactsResource {
@@ -43,11 +69,69 @@ export class ContactsResource {
     }, options);
   }
 
+  async cancelFieldJob(jobId: string, options?: RequestOptions): Promise<models.FieldJob> {
+    return this.transport.execute(operations.cancelFieldJob, {
+      path: [jobId],
+      encode: undefined,
+      decode: codecs.codecFieldJob,
+    }, options);
+  }
+
+  async confirmContactRestore(restoreId: string, body: models.ContactRestoreConfirm, options?: RequestOptions): Promise<models.ContactRestore> {
+    return this.transport.execute(operations.confirmContactRestore, {
+      path: [restoreId],
+      body,
+      encode: codecs.codecContactRestoreConfirm,
+      decode: codecs.codecContactRestore,
+    }, options);
+  }
+
+  async confirmFieldJob(jobId: string, options?: RequestOptions): Promise<models.FieldJob> {
+    return this.transport.execute(operations.confirmFieldJob, {
+      path: [jobId],
+      encode: undefined,
+      decode: codecs.codecFieldJob,
+    }, options);
+  }
+
   async createContact(body: models.ContactCreate, options?: RequestOptions): Promise<models.Contact> {
     return this.transport.execute(operations.createContact, {
       body,
       encode: codecs.codecContactCreate,
       decode: codecs.codecContact,
+    }, options);
+  }
+
+  async createContactExport(body: models.ContactExportCreate, options?: IdempotentRequestOptions): Promise<models.ContactExport> {
+    return this.transport.execute(operations.createContactExport, {
+      body,
+      encode: codecs.codecContactExportCreate,
+      decode: codecs.codecContactExport,
+    }, options);
+  }
+
+  async createContactRestore(body: models.CreateContactRestoreBodyObject, options?: IdempotentRequestOptions): Promise<models.ContactRestore> {
+    return this.transport.execute(operations.createContactRestore, {
+      body,
+      encode: codecs.codecCreateContactRestoreBodyObject,
+      decode: codecs.codecContactRestore,
+    }, options);
+  }
+
+  async createFieldJob(body: models.FieldJobCreate, options?: IdempotentRequestOptions): Promise<models.FieldJob> {
+    return this.transport.execute(operations.createFieldJob, {
+      body,
+      encode: codecs.codecFieldJobCreate,
+      decode: codecs.codecFieldJob,
+    }, options);
+  }
+
+  async createPreferenceLink(contactId: string, body: models.CreatePreferenceLinkBodyObject, options?: RequestOptions): Promise<models.PreferenceLink> {
+    return this.transport.execute(operations.createPreferenceLink, {
+      path: [contactId],
+      body,
+      encode: codecs.codecCreatePreferenceLinkBodyObject,
+      decode: codecs.codecPreferenceLink,
     }, options);
   }
 
@@ -67,6 +151,57 @@ export class ContactsResource {
     }, options);
   }
 
+  async getContactExport(exportId: string, options?: RequestOptions): Promise<models.ContactExport> {
+    return this.transport.execute(operations.getContactExport, {
+      path: [exportId],
+      encode: undefined,
+      decode: codecs.codecContactExport,
+    }, options);
+  }
+
+  async getContactRestore(restoreId: string, options?: RequestOptions): Promise<models.ContactRestore> {
+    return this.transport.execute(operations.getContactRestore, {
+      path: [restoreId],
+      encode: undefined,
+      decode: codecs.codecContactRestore,
+    }, options);
+  }
+
+  async getFieldJob(jobId: string, options?: RequestOptions): Promise<models.FieldJob> {
+    return this.transport.execute(operations.getFieldJob, {
+      path: [jobId],
+      encode: undefined,
+      decode: codecs.codecFieldJob,
+    }, options);
+  }
+
+  async listContactCustomFieldHistory(contactId: string, params?: ListContactCustomFieldHistoryParams, options?: RequestOptions): Promise<models.CustomFieldHistory> {
+    return this.transport.execute(operations.listContactCustomFieldHistory, {
+      path: [contactId],
+      query: params,
+      encode: undefined,
+      decode: codecs.codecCustomFieldHistory,
+    }, options);
+  }
+
+  listContactCustomFieldHistoryIterate(contactId: string, params?: ListContactCustomFieldHistoryParams, options?: RequestOptions): PageIterator<models.CustomFieldRevision> {
+    return paginate<models.CustomFieldRevision>(this.transport, operations.listContactCustomFieldHistory, {
+      path: [contactId],
+      query: params,
+      decode: codecs.codecCustomFieldRevision,
+      cursorParam: 'starting_after',
+    }, options);
+  }
+
+  async listContactRestoreResults(restoreId: string, params?: ListContactRestoreResultsParams, options?: RequestOptions): Promise<models.FieldJobResultList> {
+    return this.transport.execute(operations.listContactRestoreResults, {
+      path: [restoreId],
+      query: params,
+      encode: undefined,
+      decode: codecs.codecFieldJobResultList,
+    }, options);
+  }
+
   async listContacts(params?: ListContactsParams, options?: RequestOptions): Promise<models.ContactListResponse> {
     return this.transport.execute(operations.listContacts, {
       query: params,
@@ -83,11 +218,53 @@ export class ContactsResource {
     }, options);
   }
 
+  async listFieldJobResults(jobId: string, params?: ListFieldJobResultsParams, options?: RequestOptions): Promise<models.FieldJobResultList> {
+    return this.transport.execute(operations.listFieldJobResults, {
+      path: [jobId],
+      query: params,
+      encode: undefined,
+      decode: codecs.codecFieldJobResultList,
+    }, options);
+  }
+
   async removeContactTag(contactId: string, tagId: string, options?: RequestOptions): Promise<void> {
     return this.transport.execute(operations.removeContactTag, {
       path: [contactId, tagId],
       encode: undefined,
       decode: undefined,
+    }, options);
+  }
+
+  async retryFieldJob(jobId: string, options?: RequestOptions): Promise<models.FieldJob> {
+    return this.transport.execute(operations.retryFieldJob, {
+      path: [jobId],
+      encode: undefined,
+      decode: codecs.codecFieldJob,
+    }, options);
+  }
+
+  async reviseContactRestore(restoreId: string, body: models.ContactRestorePlan, options?: RequestOptions): Promise<models.ContactRestore> {
+    return this.transport.execute(operations.reviseContactRestore, {
+      path: [restoreId],
+      body,
+      encode: codecs.codecContactRestorePlan,
+      decode: codecs.codecContactRestore,
+    }, options);
+  }
+
+  async searchContacts(body: models.ContactSearchRequest, options?: RequestOptions): Promise<models.ContactListResponse> {
+    return this.transport.execute(operations.searchContacts, {
+      body,
+      encode: codecs.codecContactSearchRequest,
+      decode: codecs.codecContactListResponse,
+    }, options);
+  }
+
+  async undoFieldOperation(operationId: string, options?: RequestOptions): Promise<models.FieldJob> {
+    return this.transport.execute(operations.undoFieldOperation, {
+      path: [operationId],
+      encode: undefined,
+      decode: codecs.codecFieldJob,
     }, options);
   }
 
@@ -100,18 +277,20 @@ export class ContactsResource {
     }, options);
   }
 
-  async updateContact(contactId: string, body: models.ContactUpdate, options?: RequestOptions): Promise<models.Contact> {
+  async updateContact(contactId: string, body: models.ContactUpdate, params?: UpdateContactParams, options?: RequestOptions): Promise<models.Contact> {
     return this.transport.execute(operations.updateContact, {
       path: [contactId],
+      query: params,
       body,
       encode: codecs.codecContactUpdate,
       decode: codecs.codecContact,
     }, options);
   }
 
-  async upsertContact(email: string, body: models.ContactUpsert, options?: RequestOptions): Promise<models.Contact> {
+  async upsertContact(email: string, body: models.ContactUpsert, params?: UpsertContactParams, options?: RequestOptions): Promise<models.Contact> {
     return this.transport.execute(operations.upsertContact, {
       path: [email],
+      query: params,
       body,
       encode: codecs.codecContactUpsert,
       decode: codecs.codecContact,
