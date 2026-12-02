@@ -42,15 +42,16 @@ test('every operation in the spec is reachable from the client', () => {
 });
 
 test('the operation table covers every operation the generator emitted', () => {
-  assert.equal(Object.keys(operations).length, 79);
+  assert.equal(Object.keys(operations).length, 138);
 });
 
 test('only the deduplicated operations accept an idempotency key', () => {
   const idempotent = Object.values(operations).filter((op) => op.idempotent).map((op) => op.id);
 
   assert.deepEqual(idempotent.sort(), [
-    'bulkCreateSuppressions', 'createBroadcast', 'createSuppression', 'createTemplate',
-    'createTemplateVersion', 'sendEmail', 'sendEmailBatch',
+    'bulkCreateSuppressions', 'createBroadcast', 'createContactExport', 'createContactRestore',
+    'createFieldJob', 'createSuppression', 'createTemplate', 'createTemplateVersion',
+    'resendEmail', 'sendEmail', 'sendEmailBatch',
   ]);
 
   for (const op of Object.values(operations)) {
@@ -62,5 +63,5 @@ test('only the deduplicated operations accept an idempotency key', () => {
 test('the vendored spec is the one the generated code was built from', () => {
   assert.equal(typeof manifest.spec.raw_sha256, 'string');
   assert.equal(manifest.spec.raw_sha256.length, 64);
-  assert.equal(Object.keys(manifest.files).length, 19);
+  assert.equal(Object.keys(manifest.files).length, 21);
 });

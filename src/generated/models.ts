@@ -58,15 +58,17 @@ export interface APIError {
   type: APIErrorType;
   details?: APIErrorDetail[];
   docUrl?: string;
+  retryable?: boolean;
 }
 
 export interface APIErrorDetail {
   code: string;
   field: string;
   message: string;
+  constraint?: string;
 }
 
-export type APIErrorType = 'invalid_request' | 'validation_error' | 'unsupported_media_type' | 'payload_too_large' | 'method_not_allowed' | 'not_found' | 'authentication_failed' | 'api_key_expired' | 'insufficient_scope' | 'api_key_ip_restricted' | 'domain_scope_restricted' | 'workspace_suspended' | 'test_mode_restricted' | 'domain_not_found' | 'domain_not_verified' | 'invalid_from_address' | 'duplicate_detected' | 'invalid_schedule' | 'email_not_cancellable' | 'batch_too_large' | 'template_not_found' | 'template_render_failed' | 'attachment_not_found' | 'attachment_expired' | 'attachment_too_large' | 'attachment_fetch_failed' | 'rate_limit_exceeded' | 'daily_quota_exceeded' | 'monthly_quota_exceeded' | 'idempotency_conflict' | 'idempotency_in_progress' | 'api_key_in_use' | 'webhook_limit_reached' | 'webhook_url_not_allowed' | 'internal_error' | 'service_unavailable' | (string & {});
+export type APIErrorType = 'invalid_request' | 'validation_error' | 'unsupported_media_type' | 'payload_too_large' | 'method_not_allowed' | 'not_found' | 'authentication_failed' | 'api_key_expired' | 'insufficient_scope' | 'api_key_ip_restricted' | 'domain_scope_restricted' | 'workspace_suspended' | 'workspace_inactive' | 'test_mode_restricted' | 'domain_not_found' | 'domain_not_verified' | 'domain_review_pending' | 'domain_review_rejected' | 'invalid_from_address' | 'duplicate_detected' | 'contact_erased' | 'contact_archived' | 'contact_not_found' | 'consent_required' | 'invalid_schedule' | 'email_not_cancellable' | 'batch_too_large' | 'template_not_found' | 'template_render_failed' | 'attachment_not_found' | 'attachment_expired' | 'attachment_too_large' | 'attachment_fetch_failed' | 'rate_limit_exceeded' | 'daily_quota_exceeded' | 'monthly_quota_exceeded' | 'idempotency_conflict' | 'idempotency_in_progress' | 'previously_accepted_result_expired' | 'transactional_send_refused' | 'api_key_in_use' | 'webhook_limit_reached' | 'webhook_url_not_allowed' | 'custom_field_calculating' | 'custom_field_limit_reached' | 'custom_field_state_conflict' | 'contact_event_limit_reached' | 'contact_event_state_conflict' | 'field_job_state_conflict' | 'export_not_ready' | 'export_expired' | 'export_access_revoked' | 'restore_package_invalid' | 'restore_mapping_conflict' | 'predicate_broken' | 'dependency_conflict' | 'precondition_failed' | 'precondition_required' | 'internal_error' | 'service_unavailable' | (string & {});
 
 export const APIErrorTypeValues = {
   InvalidRequest: 'invalid_request',
@@ -81,11 +83,18 @@ export const APIErrorTypeValues = {
   ApiKeyIpRestricted: 'api_key_ip_restricted',
   DomainScopeRestricted: 'domain_scope_restricted',
   WorkspaceSuspended: 'workspace_suspended',
+  WorkspaceInactive: 'workspace_inactive',
   TestModeRestricted: 'test_mode_restricted',
   DomainNotFound: 'domain_not_found',
   DomainNotVerified: 'domain_not_verified',
+  DomainReviewPending: 'domain_review_pending',
+  DomainReviewRejected: 'domain_review_rejected',
   InvalidFromAddress: 'invalid_from_address',
   DuplicateDetected: 'duplicate_detected',
+  ContactErased: 'contact_erased',
+  ContactArchived: 'contact_archived',
+  ContactNotFound: 'contact_not_found',
+  ConsentRequired: 'consent_required',
   InvalidSchedule: 'invalid_schedule',
   EmailNotCancellable: 'email_not_cancellable',
   BatchTooLarge: 'batch_too_large',
@@ -100,9 +109,26 @@ export const APIErrorTypeValues = {
   MonthlyQuotaExceeded: 'monthly_quota_exceeded',
   IdempotencyConflict: 'idempotency_conflict',
   IdempotencyInProgress: 'idempotency_in_progress',
+  PreviouslyAcceptedResultExpired: 'previously_accepted_result_expired',
+  TransactionalSendRefused: 'transactional_send_refused',
   ApiKeyInUse: 'api_key_in_use',
   WebhookLimitReached: 'webhook_limit_reached',
   WebhookUrlNotAllowed: 'webhook_url_not_allowed',
+  CustomFieldCalculating: 'custom_field_calculating',
+  CustomFieldLimitReached: 'custom_field_limit_reached',
+  CustomFieldStateConflict: 'custom_field_state_conflict',
+  ContactEventLimitReached: 'contact_event_limit_reached',
+  ContactEventStateConflict: 'contact_event_state_conflict',
+  FieldJobStateConflict: 'field_job_state_conflict',
+  ExportNotReady: 'export_not_ready',
+  ExportExpired: 'export_expired',
+  ExportAccessRevoked: 'export_access_revoked',
+  RestorePackageInvalid: 'restore_package_invalid',
+  RestoreMappingConflict: 'restore_mapping_conflict',
+  PredicateBroken: 'predicate_broken',
+  DependencyConflict: 'dependency_conflict',
+  PreconditionFailed: 'precondition_failed',
+  PreconditionRequired: 'precondition_required',
   InternalError: 'internal_error',
   ServiceUnavailable: 'service_unavailable',
 } as const;
@@ -120,11 +146,18 @@ export const APIErrorTypeKnown: ReadonlySet<string> = new Set([
   'api_key_ip_restricted',
   'domain_scope_restricted',
   'workspace_suspended',
+  'workspace_inactive',
   'test_mode_restricted',
   'domain_not_found',
   'domain_not_verified',
+  'domain_review_pending',
+  'domain_review_rejected',
   'invalid_from_address',
   'duplicate_detected',
+  'contact_erased',
+  'contact_archived',
+  'contact_not_found',
+  'consent_required',
   'invalid_schedule',
   'email_not_cancellable',
   'batch_too_large',
@@ -139,9 +172,26 @@ export const APIErrorTypeKnown: ReadonlySet<string> = new Set([
   'monthly_quota_exceeded',
   'idempotency_conflict',
   'idempotency_in_progress',
+  'previously_accepted_result_expired',
+  'transactional_send_refused',
   'api_key_in_use',
   'webhook_limit_reached',
   'webhook_url_not_allowed',
+  'custom_field_calculating',
+  'custom_field_limit_reached',
+  'custom_field_state_conflict',
+  'contact_event_limit_reached',
+  'contact_event_state_conflict',
+  'field_job_state_conflict',
+  'export_not_ready',
+  'export_expired',
+  'export_access_revoked',
+  'restore_package_invalid',
+  'restore_mapping_conflict',
+  'predicate_broken',
+  'dependency_conflict',
+  'precondition_failed',
+  'precondition_required',
   'internal_error',
   'service_unavailable',
 ]);
@@ -333,7 +383,7 @@ export interface BounceHistoryEntry {
   fault?: BounceFault;
   feedbackType?: string;
   permanent?: boolean;
-  provider?: string;
+  provider?: MailboxProvider;
   reason?: BounceReason;
   response?: string;
   smtpCode?: number;
@@ -356,7 +406,7 @@ export function isBounceHistoryEntryKindKnown(value: string): boolean {
   return BounceHistoryEntryKindKnown.has(value);
 }
 
-export type BounceReason = 'mailbox_unknown' | 'mailbox_full' | 'mailbox_disabled' | 'domain_unroutable' | 'blocklist' | 'reputation' | 'rate_limited' | 'policy' | 'content' | 'authentication' | 'sender_address' | 'unclassified' | (string & {});
+export type BounceReason = 'mailbox_unknown' | 'mailbox_full' | 'mailbox_disabled' | 'domain_unroutable' | 'blocklist' | 'reputation' | 'rate_limited' | 'policy' | 'content' | 'authentication' | 'sender_address' | 'domain_unreachable' | 'unclassified' | (string & {});
 
 export const BounceReasonValues = {
   MailboxUnknown: 'mailbox_unknown',
@@ -370,6 +420,7 @@ export const BounceReasonValues = {
   Content: 'content',
   Authentication: 'authentication',
   SenderAddress: 'sender_address',
+  DomainUnreachable: 'domain_unreachable',
   Unclassified: 'unclassified',
 } as const;
 
@@ -385,6 +436,7 @@ export const BounceReasonKnown: ReadonlySet<string> = new Set([
   'content',
   'authentication',
   'sender_address',
+  'domain_unreachable',
   'unclassified',
 ]);
 
@@ -392,16 +444,18 @@ export function isBounceReasonKnown(value: string): boolean {
   return BounceReasonKnown.has(value);
 }
 
-export type BounceSource = 'smtp' | 'ndr' | (string & {});
+export type BounceSource = 'smtp' | 'ndr' | 'suppression_list' | (string & {});
 
 export const BounceSourceValues = {
   Smtp: 'smtp',
   Ndr: 'ndr',
+  SuppressionList: 'suppression_list',
 } as const;
 
 export const BounceSourceKnown: ReadonlySet<string> = new Set([
   'smtp',
   'ndr',
+  'suppression_list',
 ]);
 
 export function isBounceSourceKnown(value: string): boolean {
@@ -530,6 +584,75 @@ export interface CancelEmailResponse {
   reason?: string;
 }
 
+export type ConnectorCapability = 'contacts_read' | 'contacts_manage' | 'custom_fields_read' | 'sending' | 'email_status' | 'email_triggers' | 'contact_triggers' | (string & {});
+
+export const ConnectorCapabilityValues = {
+  ContactsRead: 'contacts_read',
+  ContactsManage: 'contacts_manage',
+  CustomFieldsRead: 'custom_fields_read',
+  Sending: 'sending',
+  EmailStatus: 'email_status',
+  EmailTriggers: 'email_triggers',
+  ContactTriggers: 'contact_triggers',
+} as const;
+
+export const ConnectorCapabilityKnown: ReadonlySet<string> = new Set([
+  'contacts_read',
+  'contacts_manage',
+  'custom_fields_read',
+  'sending',
+  'email_status',
+  'email_triggers',
+  'contact_triggers',
+]);
+
+export function isConnectorCapabilityKnown(value: string): boolean {
+  return ConnectorCapabilityKnown.has(value);
+}
+
+export interface ConnectorCapabilityGrant {
+  capability: ConnectorCapability;
+  domains: string[] | null;
+  granted: boolean;
+  missingScopes: PermissionScope[];
+}
+
+export type ConsentSource = 'api' | 'dashboard' | 'import' | 'bulk_operation' | 'smtp' | 'unsubscribe_link' | 'one_click' | 'mailto' | 'feedback_loop' | 'bounce' | 'cleanup' | 'operator' | (string & {});
+
+export const ConsentSourceValues = {
+  Api: 'api',
+  Dashboard: 'dashboard',
+  Import: 'import',
+  BulkOperation: 'bulk_operation',
+  Smtp: 'smtp',
+  UnsubscribeLink: 'unsubscribe_link',
+  OneClick: 'one_click',
+  Mailto: 'mailto',
+  FeedbackLoop: 'feedback_loop',
+  Bounce: 'bounce',
+  Cleanup: 'cleanup',
+  Operator: 'operator',
+} as const;
+
+export const ConsentSourceKnown: ReadonlySet<string> = new Set([
+  'api',
+  'dashboard',
+  'import',
+  'bulk_operation',
+  'smtp',
+  'unsubscribe_link',
+  'one_click',
+  'mailto',
+  'feedback_loop',
+  'bounce',
+  'cleanup',
+  'operator',
+]);
+
+export function isConsentSourceKnown(value: string): boolean {
+  return ConsentSourceKnown.has(value);
+}
+
 export interface Contact {
   createdAt: Date;
   email: string;
@@ -540,12 +663,22 @@ export interface Contact {
   tags: Tag[];
   updatedAt: Date;
   campaignsReceivedCount?: number;
+  customFieldSources?: CustomFieldSources;
+  customFields?: CustomFieldValues;
   lastActivityAt?: Date | null;
   name?: string;
+  statusChangedAt?: Date | null;
+  statusReason?: string | null;
+  statusSource?: ConsentSource | null;
+  suppressions?: SuppressionRecord[];
 }
 
 export interface ContactCreate {
   email: string;
+  customFieldSources?: CustomFieldSourceWrites;
+  customFields?: CustomFieldValues;
+  customFieldsAdd?: CustomFieldMembership;
+  customFieldsRemove?: CustomFieldMembership;
   name?: string;
   tagIds?: string[];
 }
@@ -574,10 +707,765 @@ export function isContactEngagementTierKnown(value: string): boolean {
   return ContactEngagementTierKnown.has(value);
 }
 
+export interface ContactEventBatch {
+  accepted: number;
+  duplicate: number;
+  environment: ContactEventBatchEnvironment;
+  expiresAt: Date;
+  id: string;
+  receivedAt: Date;
+  rejected: number;
+  results: ContactEventResult[];
+}
+
+export type ContactEventBatchEnvironment = 'live' | 'test' | (string & {});
+
+export const ContactEventBatchEnvironmentValues = {
+  Live: 'live',
+  Test: 'test',
+} as const;
+
+export const ContactEventBatchEnvironmentKnown: ReadonlySet<string> = new Set([
+  'live',
+  'test',
+]);
+
+export function isContactEventBatchEnvironmentKnown(value: string): boolean {
+  return ContactEventBatchEnvironmentKnown.has(value);
+}
+
+export interface ContactEventBatchRequest {
+  events: ContactEventInput[];
+}
+
+export interface ContactEventCorrection {
+  eventId: string;
+  expectedRevision: number;
+  occurredAt: Date;
+  properties: JsonValue;
+  reason: string;
+}
+
+export interface ContactEventCoverage {
+  active: boolean;
+  covered: ContactEventCoverageInterval[];
+  environment: ContactEventCoverageEnvironment;
+  records: ContactEventCoverageRecord[];
+}
+
+export interface ContactEventCoverageDeclaration {
+  endsAt: Date;
+  kind: ContactEventCoverageDeclarationKind;
+  reason: string;
+  startsAt: Date;
+}
+
+export type ContactEventCoverageDeclarationKind = 'gap' | 'backfill' | (string & {});
+
+export const ContactEventCoverageDeclarationKindValues = {
+  Gap: 'gap',
+  Backfill: 'backfill',
+} as const;
+
+export const ContactEventCoverageDeclarationKindKnown: ReadonlySet<string> = new Set([
+  'gap',
+  'backfill',
+]);
+
+export function isContactEventCoverageDeclarationKindKnown(value: string): boolean {
+  return ContactEventCoverageDeclarationKindKnown.has(value);
+}
+
+export type ContactEventCoverageEnvironment = 'live' | 'test' | (string & {});
+
+export const ContactEventCoverageEnvironmentValues = {
+  Live: 'live',
+  Test: 'test',
+} as const;
+
+export const ContactEventCoverageEnvironmentKnown: ReadonlySet<string> = new Set([
+  'live',
+  'test',
+]);
+
+export function isContactEventCoverageEnvironmentKnown(value: string): boolean {
+  return ContactEventCoverageEnvironmentKnown.has(value);
+}
+
+export interface ContactEventCoverageInterval {
+  from: Date;
+  to: Date;
+}
+
+export interface ContactEventCoverageRecord {
+  createdAt: Date;
+  endsAt: Date | null;
+  kind: ContactEventCoverageRecordKind;
+  reason: string;
+  startsAt: Date;
+}
+
+export type ContactEventCoverageRecordKind = 'activation' | 'deactivation' | 'gap' | 'backfill' | (string & {});
+
+export const ContactEventCoverageRecordKindValues = {
+  Activation: 'activation',
+  Deactivation: 'deactivation',
+  Gap: 'gap',
+  Backfill: 'backfill',
+} as const;
+
+export const ContactEventCoverageRecordKindKnown: ReadonlySet<string> = new Set([
+  'activation',
+  'deactivation',
+  'gap',
+  'backfill',
+]);
+
+export function isContactEventCoverageRecordKindKnown(value: string): boolean {
+  return ContactEventCoverageRecordKindKnown.has(value);
+}
+
+export interface ContactEventInput {
+  backfill?: boolean;
+  contactId?: string;
+  eventId?: string;
+  occurredAt?: string;
+  properties?: JsonValue;
+  schema?: string;
+}
+
+export interface ContactEventProducer {
+  apiKeyIds: string[];
+  createdAt: Date;
+  id: string;
+  key: string;
+  label: string;
+  schemaIds: string[];
+  updatedAt: Date;
+}
+
+export interface ContactEventProducerCreate {
+  apiKeyIds: string[];
+  key: string;
+  label: string;
+  schemaIds: string[];
+}
+
+export interface ContactEventProducerList {
+  data: ContactEventProducer[];
+}
+
+export interface ContactEventProducerUpdate {
+  apiKeyIds: string[];
+  label: string;
+  schemaIds: string[];
+}
+
+export interface ContactEventProperty {
+  id: string;
+  key: string;
+  label: string;
+  required: boolean;
+  type: ContactEventPropertyType;
+  children?: ContactEventProperty[];
+  itemType?: string;
+  unit?: string;
+  unitProperty?: string;
+}
+
+export interface ContactEventPropertyDefinition {
+  key: string;
+  type: ContactEventPropertyType;
+  children?: ContactEventPropertyDefinition[];
+  itemType?: string;
+  label?: string;
+  required?: boolean;
+  unit?: string;
+  unitProperty?: string;
+}
+
+export type ContactEventPropertyType = 'short_text' | 'long_text' | 'integer' | 'decimal' | 'boolean' | 'date' | 'datetime' | 'url' | 'scalar_list' | 'object' | 'repeatable_object' | (string & {});
+
+export const ContactEventPropertyTypeValues = {
+  ShortText: 'short_text',
+  LongText: 'long_text',
+  Integer: 'integer',
+  Decimal: 'decimal',
+  Boolean: 'boolean',
+  Date: 'date',
+  Datetime: 'datetime',
+  Url: 'url',
+  ScalarList: 'scalar_list',
+  Object: 'object',
+  RepeatableObject: 'repeatable_object',
+} as const;
+
+export const ContactEventPropertyTypeKnown: ReadonlySet<string> = new Set([
+  'short_text',
+  'long_text',
+  'integer',
+  'decimal',
+  'boolean',
+  'date',
+  'datetime',
+  'url',
+  'scalar_list',
+  'object',
+  'repeatable_object',
+]);
+
+export function isContactEventPropertyTypeKnown(value: string): boolean {
+  return ContactEventPropertyTypeKnown.has(value);
+}
+
+export interface ContactEventReceipt {
+  eventId: string;
+  id: string;
+  recordedAt: Date;
+  retracted: boolean;
+  revision: number;
+}
+
+export interface ContactEventRejection {
+  code: ContactEventRejectionCode;
+  constraint?: string;
+  field?: string;
+}
+
+export type ContactEventRejectionCode = 'invalid_event' | 'payload_too_large' | 'schema_not_found' | 'schema_archived' | 'schema_not_allowed' | 'contact_not_found' | 'contact_erased' | 'occurred_in_future' | 'occurred_too_long_ago' | 'invalid_property' | 'unknown_property' | 'missing_property' | 'idempotency_conflict' | (string & {});
+
+export const ContactEventRejectionCodeValues = {
+  InvalidEvent: 'invalid_event',
+  PayloadTooLarge: 'payload_too_large',
+  SchemaNotFound: 'schema_not_found',
+  SchemaArchived: 'schema_archived',
+  SchemaNotAllowed: 'schema_not_allowed',
+  ContactNotFound: 'contact_not_found',
+  ContactErased: 'contact_erased',
+  OccurredInFuture: 'occurred_in_future',
+  OccurredTooLongAgo: 'occurred_too_long_ago',
+  InvalidProperty: 'invalid_property',
+  UnknownProperty: 'unknown_property',
+  MissingProperty: 'missing_property',
+  IdempotencyConflict: 'idempotency_conflict',
+} as const;
+
+export const ContactEventRejectionCodeKnown: ReadonlySet<string> = new Set([
+  'invalid_event',
+  'payload_too_large',
+  'schema_not_found',
+  'schema_archived',
+  'schema_not_allowed',
+  'contact_not_found',
+  'contact_erased',
+  'occurred_in_future',
+  'occurred_too_long_ago',
+  'invalid_property',
+  'unknown_property',
+  'missing_property',
+  'idempotency_conflict',
+]);
+
+export function isContactEventRejectionCodeKnown(value: string): boolean {
+  return ContactEventRejectionCodeKnown.has(value);
+}
+
+export interface ContactEventResult {
+  eventId: string;
+  index: number;
+  outcome: ContactEventResultOutcome;
+  id?: string;
+  rejection?: ContactEventRejection;
+  revision?: number;
+}
+
+export type ContactEventResultOutcome = 'accepted' | 'duplicate' | 'rejected' | (string & {});
+
+export const ContactEventResultOutcomeValues = {
+  Accepted: 'accepted',
+  Duplicate: 'duplicate',
+  Rejected: 'rejected',
+} as const;
+
+export const ContactEventResultOutcomeKnown: ReadonlySet<string> = new Set([
+  'accepted',
+  'duplicate',
+  'rejected',
+]);
+
+export function isContactEventResultOutcomeKnown(value: string): boolean {
+  return ContactEventResultOutcomeKnown.has(value);
+}
+
+export interface ContactEventRetraction {
+  eventId: string;
+  expectedRevision: number;
+  reason: string;
+}
+
+export interface ContactEventSchema {
+  archivedAt: Date | null;
+  createdAt: Date;
+  description: string;
+  id: string;
+  key: string;
+  label: string;
+  lastReceivedAt: Date | null;
+  properties: ContactEventProperty[];
+  revision: number;
+  state: ContactEventSchemaState;
+  updatedAt: Date;
+}
+
+export interface ContactEventSchemaCreate {
+  key: string;
+  label: string;
+  description?: string;
+  properties?: ContactEventPropertyDefinition[];
+}
+
+export interface ContactEventSchemaGrant {
+  permissions: ContactEventSchemaPermissions;
+  subjectId: string;
+  subjectKind: ContactEventSchemaGrantSubjectKind;
+}
+
+export interface ContactEventSchemaGrants {
+  grants: ContactEventSchemaGrant[];
+}
+
+export type ContactEventSchemaGrantSubjectKind = 'role' | 'api_key' | (string & {});
+
+export const ContactEventSchemaGrantSubjectKindValues = {
+  Role: 'role',
+  ApiKey: 'api_key',
+} as const;
+
+export const ContactEventSchemaGrantSubjectKindKnown: ReadonlySet<string> = new Set([
+  'role',
+  'api_key',
+]);
+
+export function isContactEventSchemaGrantSubjectKindKnown(value: string): boolean {
+  return ContactEventSchemaGrantSubjectKindKnown.has(value);
+}
+
+export interface ContactEventSchemaListResponse {
+  data: ContactEventSchema[];
+  hasMore: boolean;
+  nextCursor?: string;
+}
+
+export interface ContactEventSchemaPermissions {
+  readValues: boolean;
+  use: boolean;
+}
+
+export interface ContactEventSchemaRevise {
+  expectedRevision: number;
+  label: string;
+  description?: string;
+  properties?: ContactEventPropertyDefinition[];
+}
+
+export interface ContactEventSchemaRevision {
+  createdAt: Date;
+  properties: ContactEventProperty[];
+  revision: number;
+}
+
+export interface ContactEventSchemaRevisionList {
+  data: ContactEventSchemaRevision[];
+}
+
+export type ContactEventSchemaState = 'active' | 'archived' | (string & {});
+
+export const ContactEventSchemaStateValues = {
+  Active: 'active',
+  Archived: 'archived',
+} as const;
+
+export const ContactEventSchemaStateKnown: ReadonlySet<string> = new Set([
+  'active',
+  'archived',
+]);
+
+export function isContactEventSchemaStateKnown(value: string): boolean {
+  return ContactEventSchemaStateKnown.has(value);
+}
+
+export interface ContactExport {
+  createdAt: Date;
+  fieldIds: string[];
+  format: ContactExportFormat;
+  id: string;
+  processed: number;
+  status: FieldJobStatus;
+  completedAt?: Date | null;
+  error?: string | null;
+  file?: ContactExportFileObject | null;
+}
+
+export interface ContactExportCreate {
+  format: ContactExportFormat;
+  contactIds?: string[];
+  fieldIds?: string[];
+}
+
+export interface ContactExportFile {
+  bytes: number;
+  expiresAt: Date;
+  filename: string;
+}
+
+export interface ContactExportFileObject {
+  bytes: number;
+  expiresAt: Date;
+  filename: string;
+}
+
+export type ContactExportFormat = 'spreadsheet_csv' | 'package' | (string & {});
+
+export const ContactExportFormatValues = {
+  SpreadsheetCsv: 'spreadsheet_csv',
+  Package: 'package',
+} as const;
+
+export const ContactExportFormatKnown: ReadonlySet<string> = new Set([
+  'spreadsheet_csv',
+  'package',
+]);
+
+export function isContactExportFormatKnown(value: string): boolean {
+  return ContactExportFormatKnown.has(value);
+}
+
+export interface ContactFieldsChangedEventData {
+  activation: ContactFieldsChangedEventDataActivation;
+  actor: CustomFieldActor;
+  changes: ContactFieldsChangedEventDataChangesItemObject[];
+  committedAt: Date;
+  contactId: string;
+  contactVersion: number;
+  operationId: string;
+  schemaVersion: number;
+  source: CustomFieldChangeSource;
+}
+
+export type ContactFieldsChangedEventDataActivation = 'data_only' | 'activate' | (string & {});
+
+export const ContactFieldsChangedEventDataActivationValues = {
+  DataOnly: 'data_only',
+  Activate: 'activate',
+} as const;
+
+export const ContactFieldsChangedEventDataActivationKnown: ReadonlySet<string> = new Set([
+  'data_only',
+  'activate',
+]);
+
+export function isContactFieldsChangedEventDataActivationKnown(value: string): boolean {
+  return ContactFieldsChangedEventDataActivationKnown.has(value);
+}
+
+export interface ContactFieldsChangedEventDataChangesItemObject {
+  fieldId: string;
+  key: string;
+  after?: JsonValue;
+  before?: JsonValue;
+}
+
 export interface ContactListResponse {
   data: Contact[];
   hasMore: boolean;
   nextCursor?: string;
+}
+
+export interface ContactPackageField {
+  grants: ContactPackageGrant[];
+  id: string;
+  key: string;
+  label: string;
+  options: ContactPackageOption[];
+  ownerKind: ContactPackageFieldOwnerKind;
+  type: CustomFieldType;
+}
+
+export type ContactPackageFieldOwnerKind = 'workspace' | 'api_key' | (string & {});
+
+export const ContactPackageFieldOwnerKindValues = {
+  Workspace: 'workspace',
+  ApiKey: 'api_key',
+} as const;
+
+export const ContactPackageFieldOwnerKindKnown: ReadonlySet<string> = new Set([
+  'workspace',
+  'api_key',
+]);
+
+export function isContactPackageFieldOwnerKindKnown(value: string): boolean {
+  return ContactPackageFieldOwnerKindKnown.has(value);
+}
+
+export interface ContactPackageGrant {
+  permissions: CustomFieldPermissions;
+  role: string;
+}
+
+export interface ContactPackageOption {
+  key: string;
+  label: string;
+  retired: boolean;
+}
+
+export interface ContactPredicate {
+  birthday?: string;
+  children?: ContactPredicate[];
+  date?: string;
+  decimal?: string;
+  field?: ContactPredicateField;
+  fieldId?: string;
+  itemFieldId?: string;
+  match?: ContactPredicateMatch;
+  number?: number;
+  operator?: ContactPredicateOperator;
+  text?: string;
+  time?: Date;
+  upperDate?: string;
+  upperDecimal?: string;
+  upperNumber?: number;
+  upperTime?: Date;
+  values?: string[];
+  window?: ContactPredicateWindowObject;
+}
+
+export type ContactPredicateField = 'email' | 'name' | 'status' | 'source' | 'engagement_tier' | 'tag' | 'created_at' | 'last_activity_at' | 'campaigns_received_count' | 'custom_field' | (string & {});
+
+export const ContactPredicateFieldValues = {
+  Email: 'email',
+  Name: 'name',
+  Status: 'status',
+  Source: 'source',
+  EngagementTier: 'engagement_tier',
+  Tag: 'tag',
+  CreatedAt: 'created_at',
+  LastActivityAt: 'last_activity_at',
+  CampaignsReceivedCount: 'campaigns_received_count',
+  CustomField: 'custom_field',
+} as const;
+
+export const ContactPredicateFieldKnown: ReadonlySet<string> = new Set([
+  'email',
+  'name',
+  'status',
+  'source',
+  'engagement_tier',
+  'tag',
+  'created_at',
+  'last_activity_at',
+  'campaigns_received_count',
+  'custom_field',
+]);
+
+export function isContactPredicateFieldKnown(value: string): boolean {
+  return ContactPredicateFieldKnown.has(value);
+}
+
+export type ContactPredicateMatch = 'all' | 'any' | (string & {});
+
+export const ContactPredicateMatchValues = {
+  All: 'all',
+  Any: 'any',
+} as const;
+
+export const ContactPredicateMatchKnown: ReadonlySet<string> = new Set([
+  'all',
+  'any',
+]);
+
+export function isContactPredicateMatchKnown(value: string): boolean {
+  return ContactPredicateMatchKnown.has(value);
+}
+
+export type ContactPredicateOperator = 'eq' | 'neq' | 'contains' | 'not_contains' | 'starts_with' | 'ends_with' | 'is_empty' | 'is_not_empty' | 'any_of' | 'all_of' | 'none_of' | 'gt' | 'gte' | 'lt' | 'lte' | 'between' | 'within_last' | 'within_next' | 'never' | 'on' | 'is_set' | 'is_not_set' | 'is_true' | 'is_false' | 'anniversary_within' | 'is_stale' | 'count_eq' | 'count_gt' | 'count_lt' | 'count_between' | (string & {});
+
+export const ContactPredicateOperatorValues = {
+  Eq: 'eq',
+  Neq: 'neq',
+  Contains: 'contains',
+  NotContains: 'not_contains',
+  StartsWith: 'starts_with',
+  EndsWith: 'ends_with',
+  IsEmpty: 'is_empty',
+  IsNotEmpty: 'is_not_empty',
+  AnyOf: 'any_of',
+  AllOf: 'all_of',
+  NoneOf: 'none_of',
+  Gt: 'gt',
+  Gte: 'gte',
+  Lt: 'lt',
+  Lte: 'lte',
+  Between: 'between',
+  WithinLast: 'within_last',
+  WithinNext: 'within_next',
+  Never: 'never',
+  On: 'on',
+  IsSet: 'is_set',
+  IsNotSet: 'is_not_set',
+  IsTrue: 'is_true',
+  IsFalse: 'is_false',
+  AnniversaryWithin: 'anniversary_within',
+  IsStale: 'is_stale',
+  CountEq: 'count_eq',
+  CountGt: 'count_gt',
+  CountLt: 'count_lt',
+  CountBetween: 'count_between',
+} as const;
+
+export const ContactPredicateOperatorKnown: ReadonlySet<string> = new Set([
+  'eq',
+  'neq',
+  'contains',
+  'not_contains',
+  'starts_with',
+  'ends_with',
+  'is_empty',
+  'is_not_empty',
+  'any_of',
+  'all_of',
+  'none_of',
+  'gt',
+  'gte',
+  'lt',
+  'lte',
+  'between',
+  'within_last',
+  'within_next',
+  'never',
+  'on',
+  'is_set',
+  'is_not_set',
+  'is_true',
+  'is_false',
+  'anniversary_within',
+  'is_stale',
+  'count_eq',
+  'count_gt',
+  'count_lt',
+  'count_between',
+]);
+
+export function isContactPredicateOperatorKnown(value: string): boolean {
+  return ContactPredicateOperatorKnown.has(value);
+}
+
+export interface ContactPredicateWindowObject {
+  amount: number;
+  unit: ContactPredicateWindowObjectUnit;
+}
+
+export type ContactPredicateWindowObjectUnit = 'hours' | 'days' | 'weeks' | 'months' | (string & {});
+
+export const ContactPredicateWindowObjectUnitValues = {
+  Hours: 'hours',
+  Days: 'days',
+  Weeks: 'weeks',
+  Months: 'months',
+} as const;
+
+export const ContactPredicateWindowObjectUnitKnown: ReadonlySet<string> = new Set([
+  'hours',
+  'days',
+  'weeks',
+  'months',
+]);
+
+export function isContactPredicateWindowObjectUnitKnown(value: string): boolean {
+  return ContactPredicateWindowObjectUnitKnown.has(value);
+}
+
+export interface ContactRestore {
+  conflicts: ContactRestoreConflict[];
+  contacts: number;
+  exportedAt: Date;
+  fields: ContactRestoreField[];
+  job: FieldJob;
+  packageFields: ContactPackageField[];
+}
+
+export interface ContactRestoreConfirm {
+  acceptFailedRows?: boolean;
+  activation?: FieldActivation;
+}
+
+export interface ContactRestoreConflict {
+  code: string;
+  constraint: string;
+  key: string;
+  sourceId: string;
+  options?: string[];
+}
+
+export interface ContactRestoreField {
+  action: ContactRestoreFieldAction;
+  sourceId: string;
+  addOptions?: boolean;
+  fieldId?: string;
+  grants?: ContactRestoreGrant[];
+  key?: string;
+}
+
+export type ContactRestoreFieldAction = 'map' | 'create' | 'skip' | (string & {});
+
+export const ContactRestoreFieldActionValues = {
+  Map: 'map',
+  Create: 'create',
+  Skip: 'skip',
+} as const;
+
+export const ContactRestoreFieldActionKnown: ReadonlySet<string> = new Set([
+  'map',
+  'create',
+  'skip',
+]);
+
+export function isContactRestoreFieldActionKnown(value: string): boolean {
+  return ContactRestoreFieldActionKnown.has(value);
+}
+
+export interface ContactRestoreGrant {
+  role: string;
+  to: string;
+}
+
+export interface ContactRestorePlan {
+  fields: ContactRestoreField[];
+}
+
+export interface ContactSearchRequest {
+  customFields?: string[];
+  endingBefore?: string;
+  limit?: number;
+  sortField?: string;
+  sortOrder?: ContactSearchRequestSortOrder;
+  startingAfter?: string;
+  where?: ContactPredicate;
+}
+
+export type ContactSearchRequestSortOrder = 'asc' | 'desc' | (string & {});
+
+export const ContactSearchRequestSortOrderValues = {
+  Asc: 'asc',
+  Desc: 'desc',
+} as const;
+
+export const ContactSearchRequestSortOrderKnown: ReadonlySet<string> = new Set([
+  'asc',
+  'desc',
+]);
+
+export function isContactSearchRequestSortOrderKnown(value: string): boolean {
+  return ContactSearchRequestSortOrderKnown.has(value);
 }
 
 export type ContactSource = 'api' | 'bulk_api' | 'csv_import' | 'smtp' | 'form' | 'unknown' | (string & {});
@@ -604,33 +1492,491 @@ export function isContactSourceKnown(value: string): boolean {
   return ContactSourceKnown.has(value);
 }
 
-export type ContactStatus = 'subscribed' | 'unsubscribed' | 'cleaned' | (string & {});
+export type ContactStatus = 'subscribed' | 'unsubscribed' | 'cleaned' | 'bounced' | (string & {});
 
 export const ContactStatusValues = {
   Subscribed: 'subscribed',
   Unsubscribed: 'unsubscribed',
   Cleaned: 'cleaned',
+  Bounced: 'bounced',
 } as const;
 
 export const ContactStatusKnown: ReadonlySet<string> = new Set([
   'subscribed',
   'unsubscribed',
   'cleaned',
+  'bounced',
 ]);
 
 export function isContactStatusKnown(value: string): boolean {
   return ContactStatusKnown.has(value);
 }
 
+export interface ContactStatusChangedEventData {
+  changedAt: Date;
+  contactId: string;
+  email: string;
+  previousStatus: ContactStatusChangedEventDataPreviousStatus | null;
+  reason: string | null;
+  sequence: number;
+  source: ConsentSource | null;
+  status: ContactStatusChangedEventDataStatus;
+}
+
+export type ContactStatusChangedEventDataPreviousStatus = 'subscribed' | 'unsubscribed' | 'cleaned' | 'bounced' | (string & {});
+
+export const ContactStatusChangedEventDataPreviousStatusValues = {
+  Subscribed: 'subscribed',
+  Unsubscribed: 'unsubscribed',
+  Cleaned: 'cleaned',
+  Bounced: 'bounced',
+} as const;
+
+export const ContactStatusChangedEventDataPreviousStatusKnown: ReadonlySet<string> = new Set([
+  'subscribed',
+  'unsubscribed',
+  'cleaned',
+  'bounced',
+]);
+
+export function isContactStatusChangedEventDataPreviousStatusKnown(value: string): boolean {
+  return ContactStatusChangedEventDataPreviousStatusKnown.has(value);
+}
+
+export type ContactStatusChangedEventDataStatus = 'subscribed' | 'unsubscribed' | 'cleaned' | 'bounced' | (string & {});
+
+export const ContactStatusChangedEventDataStatusValues = {
+  Subscribed: 'subscribed',
+  Unsubscribed: 'unsubscribed',
+  Cleaned: 'cleaned',
+  Bounced: 'bounced',
+} as const;
+
+export const ContactStatusChangedEventDataStatusKnown: ReadonlySet<string> = new Set([
+  'subscribed',
+  'unsubscribed',
+  'cleaned',
+  'bounced',
+]);
+
+export function isContactStatusChangedEventDataStatusKnown(value: string): boolean {
+  return ContactStatusChangedEventDataStatusKnown.has(value);
+}
+
 export interface ContactUpdate {
+  addTagIds?: string[];
+  customFieldSources?: CustomFieldSourceWrites;
+  customFields?: CustomFieldValues;
+  customFieldsAdd?: CustomFieldMembership;
+  customFieldsRemove?: CustomFieldMembership;
   name?: string;
+  removeTagIds?: string[];
   tagIds?: string[];
 }
 
 export interface ContactUpsert {
+  addTagIds?: string[];
+  customFieldSources?: CustomFieldSourceWrites;
+  customFields?: CustomFieldValues;
+  customFieldsAdd?: CustomFieldMembership;
+  customFieldsRemove?: CustomFieldMembership;
   name?: string;
+  removeTagIds?: string[];
   tagIds?: string[];
 }
+
+export interface CreateContactRestoreBodyObject {
+  file: string;
+}
+
+export interface CreatePreferenceLinkBodyObject {
+  formKey: string;
+}
+
+export interface CustomField {
+  access: CustomFieldPermissions;
+  archivedAt: Date | null;
+  children: CustomField[];
+  constraints: CustomFieldConstraints;
+  createdAt: Date;
+  description: string;
+  group: string;
+  id: string;
+  internalOnly: boolean;
+  key: string;
+  kind: CustomFieldKind;
+  label: string;
+  lifecycle: CustomFieldLifecycle;
+  options: CustomFieldOption[];
+  parentId: string | null;
+  path: string;
+  permittedOperations: CustomFieldOperation[];
+  position: number;
+  type: CustomFieldType;
+  updatedAt: Date;
+  version: number;
+  itemType?: CustomFieldType;
+  pendingConstraints?: CustomFieldConstraints;
+  preset?: CustomFieldPreset;
+}
+
+export interface CustomFieldActor {
+  id: string;
+  kind: CustomFieldActorKind;
+}
+
+export type CustomFieldActorKind = 'user' | 'api_key' | 'recipient' | (string & {});
+
+export const CustomFieldActorKindValues = {
+  User: 'user',
+  ApiKey: 'api_key',
+  Recipient: 'recipient',
+} as const;
+
+export const CustomFieldActorKindKnown: ReadonlySet<string> = new Set([
+  'user',
+  'api_key',
+  'recipient',
+]);
+
+export function isCustomFieldActorKindKnown(value: string): boolean {
+  return CustomFieldActorKindKnown.has(value);
+}
+
+export type CustomFieldChangeSource = 'dashboard' | 'api' | 'import' | 'form' | (string & {});
+
+export const CustomFieldChangeSourceValues = {
+  Dashboard: 'dashboard',
+  Api: 'api',
+  Import: 'import',
+  Form: 'form',
+} as const;
+
+export const CustomFieldChangeSourceKnown: ReadonlySet<string> = new Set([
+  'dashboard',
+  'api',
+  'import',
+  'form',
+]);
+
+export function isCustomFieldChangeSourceKnown(value: string): boolean {
+  return CustomFieldChangeSourceKnown.has(value);
+}
+
+export interface CustomFieldChildAdd {
+  key: string;
+  label: string;
+  type: CustomFieldType;
+  children?: CustomFieldChildCreate[];
+  constraints?: CustomFieldConstraints;
+  description?: string;
+  itemType?: CustomFieldType;
+  options?: CustomFieldOptionCreate[];
+  parentId?: string;
+}
+
+export interface CustomFieldChildCreate {
+  key: string;
+  label: string;
+  type: CustomFieldType;
+  children?: CustomFieldChildCreate[];
+  constraints?: CustomFieldConstraints;
+  description?: string;
+  itemType?: CustomFieldType;
+  options?: CustomFieldOptionCreate[];
+}
+
+export interface CustomFieldConstraints {
+  maxLength?: number;
+  maxSelected?: number;
+  maximum?: string;
+  minSelected?: number;
+  minimum?: string;
+  scale?: number;
+}
+
+export interface CustomFieldConstraintViolation {
+  code: string;
+  constraint: string;
+  contactId: string;
+  email: string;
+  value: JsonValue | null;
+}
+
+export interface CustomFieldConstraintViolationList {
+  data: CustomFieldConstraintViolation[];
+  total: number;
+  nextCursor?: string;
+}
+
+export interface CustomFieldCreate {
+  key: string;
+  label: string;
+  type: CustomFieldType;
+  children?: CustomFieldChildCreate[];
+  constraints?: CustomFieldConstraints;
+  description?: string;
+  group?: string;
+  internalOnly?: boolean;
+  itemType?: CustomFieldType;
+  options?: CustomFieldOptionCreate[];
+  preset?: CustomFieldPreset;
+}
+
+export interface CustomFieldGrant {
+  permissions: CustomFieldPermissions;
+  subjectId: string;
+  subjectKind: CustomFieldGrantSubjectKind;
+}
+
+export interface CustomFieldGrants {
+  grants: CustomFieldGrant[];
+}
+
+export type CustomFieldGrantSubjectKind = 'role' | 'api_key' | (string & {});
+
+export const CustomFieldGrantSubjectKindValues = {
+  Role: 'role',
+  ApiKey: 'api_key',
+} as const;
+
+export const CustomFieldGrantSubjectKindKnown: ReadonlySet<string> = new Set([
+  'role',
+  'api_key',
+]);
+
+export function isCustomFieldGrantSubjectKindKnown(value: string): boolean {
+  return CustomFieldGrantSubjectKindKnown.has(value);
+}
+
+export interface CustomFieldHistory {
+  data: CustomFieldRevision[];
+  hasMore: boolean;
+  nextCursor?: string;
+}
+
+export type CustomFieldKind = 'stored' | 'derived' | (string & {});
+
+export const CustomFieldKindValues = {
+  Stored: 'stored',
+  Derived: 'derived',
+} as const;
+
+export const CustomFieldKindKnown: ReadonlySet<string> = new Set([
+  'stored',
+  'derived',
+]);
+
+export function isCustomFieldKindKnown(value: string): boolean {
+  return CustomFieldKindKnown.has(value);
+}
+
+export type CustomFieldLifecycle = 'active' | 'archived' | 'pending_delete' | (string & {});
+
+export const CustomFieldLifecycleValues = {
+  Active: 'active',
+  Archived: 'archived',
+  PendingDelete: 'pending_delete',
+} as const;
+
+export const CustomFieldLifecycleKnown: ReadonlySet<string> = new Set([
+  'active',
+  'archived',
+  'pending_delete',
+]);
+
+export function isCustomFieldLifecycleKnown(value: string): boolean {
+  return CustomFieldLifecycleKnown.has(value);
+}
+
+export interface CustomFieldLimits {
+  descriptionMaxLength: number;
+  groupMaxLength: number;
+  keyMaxLength: number;
+  labelMaxLength: number;
+  optionLabelMaxLength: number;
+  optionsPerField: number;
+}
+
+export interface CustomFieldListResponse {
+  data: CustomField[];
+  hasMore?: boolean;
+  nextCursor?: string;
+}
+
+export type CustomFieldMembership = JsonValue;
+
+export type CustomFieldOperation = 'update' | 'archive' | 'restore' | 'add_option' | 'update_option' | 'retire_option' | 'reorder_options' | 'add_child' | (string & {});
+
+export const CustomFieldOperationValues = {
+  Update: 'update',
+  Archive: 'archive',
+  Restore: 'restore',
+  AddOption: 'add_option',
+  UpdateOption: 'update_option',
+  RetireOption: 'retire_option',
+  ReorderOptions: 'reorder_options',
+  AddChild: 'add_child',
+} as const;
+
+export const CustomFieldOperationKnown: ReadonlySet<string> = new Set([
+  'update',
+  'archive',
+  'restore',
+  'add_option',
+  'update_option',
+  'retire_option',
+  'reorder_options',
+  'add_child',
+]);
+
+export function isCustomFieldOperationKnown(value: string): boolean {
+  return CustomFieldOperationKnown.has(value);
+}
+
+export interface CustomFieldOption {
+  id: string;
+  key: string;
+  label: string;
+  position: number;
+  retired: boolean;
+  retiredAt: Date | null;
+}
+
+export interface CustomFieldOptionCreate {
+  key: string;
+  label: string;
+}
+
+export interface CustomFieldOptionOrder {
+  optionIds: string[];
+}
+
+export interface CustomFieldOptionUpdate {
+  label: string;
+}
+
+export interface CustomFieldPermissions {
+  export_: boolean;
+  personalize: boolean;
+  read: boolean;
+  write: boolean;
+}
+
+export type CustomFieldPreset = 'country' | 'language' | 'timezone' | 'phone' | (string & {});
+
+export const CustomFieldPresetValues = {
+  Country: 'country',
+  Language: 'language',
+  Timezone: 'timezone',
+  Phone: 'phone',
+} as const;
+
+export const CustomFieldPresetKnown: ReadonlySet<string> = new Set([
+  'country',
+  'language',
+  'timezone',
+  'phone',
+]);
+
+export function isCustomFieldPresetKnown(value: string): boolean {
+  return CustomFieldPresetKnown.has(value);
+}
+
+export interface CustomFieldRevision {
+  actor: CustomFieldActor;
+  committedAt: Date;
+  contactId: string;
+  contactVersion: number;
+  fieldId: string;
+  fieldKey: string;
+  id: string;
+  operationId: string;
+  source: CustomFieldChangeSource;
+  after?: JsonValue;
+  before?: JsonValue;
+}
+
+export interface CustomFieldSource {
+  committedAt: Date;
+  observedAt: Date | null;
+  ownershipVersion: number;
+  revision: number | null;
+  source: string;
+  sourceId: string;
+  stale: boolean | null;
+}
+
+export type CustomFieldSources = Record<string, CustomFieldSource>;
+
+export interface CustomFieldSourceWrite {
+  observedAt?: Date;
+  ownershipVersion?: number;
+  revision?: number;
+}
+
+export type CustomFieldSourceWrites = Record<string, CustomFieldSourceWrite>;
+
+export type CustomFieldType = 'short_text' | 'long_text' | 'integer' | 'decimal' | 'boolean' | 'date' | 'datetime' | 'birthday' | 'single_select' | 'multiselect' | 'url' | 'scalar_list' | 'object' | 'repeatable_object' | (string & {});
+
+export const CustomFieldTypeValues = {
+  ShortText: 'short_text',
+  LongText: 'long_text',
+  Integer: 'integer',
+  Decimal: 'decimal',
+  Boolean: 'boolean',
+  Date: 'date',
+  Datetime: 'datetime',
+  Birthday: 'birthday',
+  SingleSelect: 'single_select',
+  Multiselect: 'multiselect',
+  Url: 'url',
+  ScalarList: 'scalar_list',
+  Object: 'object',
+  RepeatableObject: 'repeatable_object',
+} as const;
+
+export const CustomFieldTypeKnown: ReadonlySet<string> = new Set([
+  'short_text',
+  'long_text',
+  'integer',
+  'decimal',
+  'boolean',
+  'date',
+  'datetime',
+  'birthday',
+  'single_select',
+  'multiselect',
+  'url',
+  'scalar_list',
+  'object',
+  'repeatable_object',
+]);
+
+export function isCustomFieldTypeKnown(value: string): boolean {
+  return CustomFieldTypeKnown.has(value);
+}
+
+export interface CustomFieldUpdate {
+  constraints?: CustomFieldConstraints;
+  description?: string;
+  group?: string;
+  internalOnly?: boolean;
+  label?: string;
+  position?: number;
+}
+
+export interface CustomFieldUsage {
+  active: number;
+  activeLimit: number;
+  limits: CustomFieldLimits;
+  retained: number;
+  retainedLimit: number;
+  warning: boolean;
+  warningPercent: number;
+}
+
+export type CustomFieldValues = JsonValue;
 
 export interface DnsRecord {
   host: string;
@@ -790,10 +2136,13 @@ export interface DomainUpdateOpenTrackingObject {
 export interface Email {
   createdAt: Date;
   id: string;
+  preRendered: boolean;
+  purpose: EmailPurpose;
   status: EmailStatus;
   updatedAt: Date;
   batchId?: string;
   bcc?: string[];
+  cancellation?: EmailCancellationObject;
   cc?: string[];
   clickCount?: number;
   deliveryTimeMs?: number;
@@ -877,9 +2226,64 @@ export function isEmailBatchResultStatusKnown(value: string): boolean {
   return EmailBatchResultStatusKnown.has(value);
 }
 
+export interface EmailCancellation {
+  reason: EmailCancellationReason | null;
+}
+
+export interface EmailCancellationObject {
+  reason: EmailCancellationObjectReason | null;
+}
+
+export type EmailCancellationObjectReason = 'cancelled_by_request' | 'recipient_suppressed' | 'recipient_complained' | 'recipient_unsubscribed' | 'recipient_cleaned' | 'expired_unsent' | (string & {});
+
+export const EmailCancellationObjectReasonValues = {
+  CancelledByRequest: 'cancelled_by_request',
+  RecipientSuppressed: 'recipient_suppressed',
+  RecipientComplained: 'recipient_complained',
+  RecipientUnsubscribed: 'recipient_unsubscribed',
+  RecipientCleaned: 'recipient_cleaned',
+  ExpiredUnsent: 'expired_unsent',
+} as const;
+
+export const EmailCancellationObjectReasonKnown: ReadonlySet<string> = new Set([
+  'cancelled_by_request',
+  'recipient_suppressed',
+  'recipient_complained',
+  'recipient_unsubscribed',
+  'recipient_cleaned',
+  'expired_unsent',
+]);
+
+export function isEmailCancellationObjectReasonKnown(value: string): boolean {
+  return EmailCancellationObjectReasonKnown.has(value);
+}
+
+export type EmailCancellationReason = 'cancelled_by_request' | 'recipient_suppressed' | 'recipient_complained' | 'recipient_unsubscribed' | 'recipient_cleaned' | 'expired_unsent' | (string & {});
+
+export const EmailCancellationReasonValues = {
+  CancelledByRequest: 'cancelled_by_request',
+  RecipientSuppressed: 'recipient_suppressed',
+  RecipientComplained: 'recipient_complained',
+  RecipientUnsubscribed: 'recipient_unsubscribed',
+  RecipientCleaned: 'recipient_cleaned',
+  ExpiredUnsent: 'expired_unsent',
+} as const;
+
+export const EmailCancellationReasonKnown: ReadonlySet<string> = new Set([
+  'cancelled_by_request',
+  'recipient_suppressed',
+  'recipient_complained',
+  'recipient_unsubscribed',
+  'recipient_cleaned',
+  'expired_unsent',
+]);
+
+export function isEmailCancellationReasonKnown(value: string): boolean {
+  return EmailCancellationReasonKnown.has(value);
+}
+
 export interface EmailCreate {
   from: MailboxAddress;
-  subject: string;
   to: EmailCreateTo;
   allowDuplicate?: boolean;
   attachments?: EmailCreateAttachmentsItem[];
@@ -887,10 +2291,14 @@ export interface EmailCreate {
   cc?: EmailCreateCc;
   headers?: Record<string, string>;
   html?: string;
+  idempotencyKey?: string;
   metadata?: JsonValue;
+  preRendered?: boolean;
   preflight?: PreflightOptions;
+  purpose?: EmailPurpose;
   replyTo?: MailboxAddress;
   scheduledAt?: Date;
+  subject?: string;
   tags?: string[];
   templateData?: Record<string, string>;
   templateId?: string;
@@ -956,7 +2364,7 @@ export function isEmailFailureFaultKnown(value: string): boolean {
   return EmailFailureFaultKnown.has(value);
 }
 
-export type EmailFailureReason = 'suppressed' | 'invalid_recipient' | 'bounced' | 'expired' | 'attachment_too_large' | 'attachment_unavailable' | 'dkim_key_mismatch' | 'sending_restricted' | 'platform_error' | 'not_delivered' | (string & {});
+export type EmailFailureReason = 'suppressed' | 'invalid_recipient' | 'bounced' | 'expired' | 'attachment_too_large' | 'attachment_unavailable' | 'dkim_key_mismatch' | 'sending_restricted' | 'platform_error' | 'not_delivered' | 'contact_limit_exceeded' | (string & {});
 
 export const EmailFailureReasonValues = {
   Suppressed: 'suppressed',
@@ -969,6 +2377,7 @@ export const EmailFailureReasonValues = {
   SendingRestricted: 'sending_restricted',
   PlatformError: 'platform_error',
   NotDelivered: 'not_delivered',
+  ContactLimitExceeded: 'contact_limit_exceeded',
 } as const;
 
 export const EmailFailureReasonKnown: ReadonlySet<string> = new Set([
@@ -982,6 +2391,7 @@ export const EmailFailureReasonKnown: ReadonlySet<string> = new Set([
   'sending_restricted',
   'platform_error',
   'not_delivered',
+  'contact_limit_exceeded',
 ]);
 
 export function isEmailFailureReasonKnown(value: string): boolean {
@@ -1008,6 +2418,22 @@ export const EmailModeKnown: ReadonlySet<string> = new Set([
 
 export function isEmailModeKnown(value: string): boolean {
   return EmailModeKnown.has(value);
+}
+
+export type EmailPurpose = 'transactional' | 'marketing' | (string & {});
+
+export const EmailPurposeValues = {
+  Transactional: 'transactional',
+  Marketing: 'marketing',
+} as const;
+
+export const EmailPurposeKnown: ReadonlySet<string> = new Set([
+  'transactional',
+  'marketing',
+]);
+
+export function isEmailPurposeKnown(value: string): boolean {
+  return EmailPurposeKnown.has(value);
 }
 
 export type EmailStatus = 'pending' | 'scheduled' | 'sent' | 'delivered' | 'failed' | 'cancelled' | (string & {});
@@ -1053,7 +2479,7 @@ export interface EventListResponse {
   nextCursor?: string;
 }
 
-export type EventType = 'email.sent' | 'email.delivered' | 'email.bounced' | 'email.opened' | 'email.clicked' | 'email.complained' | 'email.failed' | 'email.delayed' | 'email.cancelled' | 'email.received' | 'email.return_path_reply' | 'domain.verified' | 'domain.verification_failed' | 'tracking_domain.verified' | 'tracking_domain.verification_failed' | 'campaign.started' | 'campaign.paused' | 'campaign.resumed' | 'campaign.completed' | 'campaign.cancelled' | 'campaign.auto_paused' | 'contact.status_changed' | 'contact.import_completed' | 'suppression.created' | 'suppression.removed' | 'webhook.test' | (string & {});
+export type EventType = 'email.sent' | 'email.delivered' | 'email.bounced' | 'email.opened' | 'email.clicked' | 'email.complained' | 'email.failed' | 'email.delayed' | 'email.cancelled' | 'email.received' | 'email.return_path_reply' | 'email.address_changed' | 'domain.verified' | 'domain.verification_failed' | 'domain.records_drifted' | 'tracking_domain.verified' | 'tracking_domain.verification_failed' | 'campaign.started' | 'campaign.paused' | 'campaign.resumed' | 'campaign.completed' | 'campaign.cancelled' | 'campaign.auto_paused' | 'contact.status_changed' | 'contact.import_completed' | 'contact.fields_changed' | 'suppression.created' | 'suppression.removed' | 'webhook.test' | (string & {});
 
 export const EventTypeValues = {
   EmailSent: 'email.sent',
@@ -1067,8 +2493,10 @@ export const EventTypeValues = {
   EmailCancelled: 'email.cancelled',
   EmailReceived: 'email.received',
   EmailReturnPathReply: 'email.return_path_reply',
+  EmailAddressChanged: 'email.address_changed',
   DomainVerified: 'domain.verified',
   DomainVerificationFailed: 'domain.verification_failed',
+  DomainRecordsDrifted: 'domain.records_drifted',
   TrackingDomainVerified: 'tracking_domain.verified',
   TrackingDomainVerificationFailed: 'tracking_domain.verification_failed',
   CampaignStarted: 'campaign.started',
@@ -1079,6 +2507,7 @@ export const EventTypeValues = {
   CampaignAutoPaused: 'campaign.auto_paused',
   ContactStatusChanged: 'contact.status_changed',
   ContactImportCompleted: 'contact.import_completed',
+  ContactFieldsChanged: 'contact.fields_changed',
   SuppressionCreated: 'suppression.created',
   SuppressionRemoved: 'suppression.removed',
   WebhookTest: 'webhook.test',
@@ -1096,8 +2525,10 @@ export const EventTypeKnown: ReadonlySet<string> = new Set([
   'email.cancelled',
   'email.received',
   'email.return_path_reply',
+  'email.address_changed',
   'domain.verified',
   'domain.verification_failed',
+  'domain.records_drifted',
   'tracking_domain.verified',
   'tracking_domain.verification_failed',
   'campaign.started',
@@ -1108,6 +2539,7 @@ export const EventTypeKnown: ReadonlySet<string> = new Set([
   'campaign.auto_paused',
   'contact.status_changed',
   'contact.import_completed',
+  'contact.fields_changed',
   'suppression.created',
   'suppression.removed',
   'webhook.test',
@@ -1115,6 +2547,148 @@ export const EventTypeKnown: ReadonlySet<string> = new Set([
 
 export function isEventTypeKnown(value: string): boolean {
   return EventTypeKnown.has(value);
+}
+
+export type FieldActivation = 'data_only' | 'activate' | (string & {});
+
+export const FieldActivationValues = {
+  DataOnly: 'data_only',
+  Activate: 'activate',
+} as const;
+
+export const FieldActivationKnown: ReadonlySet<string> = new Set([
+  'data_only',
+  'activate',
+]);
+
+export function isFieldActivationKnown(value: string): boolean {
+  return FieldActivationKnown.has(value);
+}
+
+export interface FieldJob {
+  activation: FieldActivation;
+  conflicted: number;
+  createdAt: Date;
+  failed: number;
+  id: string;
+  kind: FieldJobKind;
+  processed: number;
+  source: string;
+  status: FieldJobStatus;
+  total: number;
+  cancelledAt?: Date | null;
+  completedAt?: Date | null;
+  confirmedAt?: Date | null;
+  undoExpiresAt?: Date | null;
+  undoable?: boolean | null;
+  undoesOperationId?: string | null;
+}
+
+export interface FieldJobCreate {
+  items: FieldJobItem[];
+  activation?: FieldActivation;
+  dryRun?: boolean;
+}
+
+export interface FieldJobItem {
+  contactId?: string;
+  customFields?: CustomFieldValues;
+  customFieldsAdd?: CustomFieldMembership;
+  customFieldsRemove?: CustomFieldMembership;
+  email?: string;
+}
+
+export type FieldJobKind = 'field_change' | 'field_undo' | 'contact_restore' | (string & {});
+
+export const FieldJobKindValues = {
+  FieldChange: 'field_change',
+  FieldUndo: 'field_undo',
+  ContactRestore: 'contact_restore',
+} as const;
+
+export const FieldJobKindKnown: ReadonlySet<string> = new Set([
+  'field_change',
+  'field_undo',
+  'contact_restore',
+]);
+
+export function isFieldJobKindKnown(value: string): boolean {
+  return FieldJobKindKnown.has(value);
+}
+
+export interface FieldJobResult {
+  position: number;
+  state: FieldJobResultState;
+  contactId?: string | null;
+  contactVersion?: number | null;
+  email?: string | null;
+  error?: string | null;
+  errorCode?: string | null;
+}
+
+export interface FieldJobResultList {
+  data: FieldJobResult[];
+  nextAfter?: number | null;
+}
+
+export type FieldJobResultState = 'pending' | 'applied' | 'failed' | 'conflicted' | 'skipped' | 'undone' | 'undo_conflicted' | (string & {});
+
+export const FieldJobResultStateValues = {
+  Pending: 'pending',
+  Applied: 'applied',
+  Failed: 'failed',
+  Conflicted: 'conflicted',
+  Skipped: 'skipped',
+  Undone: 'undone',
+  UndoConflicted: 'undo_conflicted',
+} as const;
+
+export const FieldJobResultStateKnown: ReadonlySet<string> = new Set([
+  'pending',
+  'applied',
+  'failed',
+  'conflicted',
+  'skipped',
+  'undone',
+  'undo_conflicted',
+]);
+
+export function isFieldJobResultStateKnown(value: string): boolean {
+  return FieldJobResultStateKnown.has(value);
+}
+
+export type FieldJobStatus = 'validating' | 'ready' | 'queued' | 'running' | 'completed' | 'partial' | 'failed' | 'cancelled' | 'conflicted' | 'undoing' | 'undone' | (string & {});
+
+export const FieldJobStatusValues = {
+  Validating: 'validating',
+  Ready: 'ready',
+  Queued: 'queued',
+  Running: 'running',
+  Completed: 'completed',
+  Partial: 'partial',
+  Failed: 'failed',
+  Cancelled: 'cancelled',
+  Conflicted: 'conflicted',
+  Undoing: 'undoing',
+  Undone: 'undone',
+} as const;
+
+export const FieldJobStatusKnown: ReadonlySet<string> = new Set([
+  'validating',
+  'ready',
+  'queued',
+  'running',
+  'completed',
+  'partial',
+  'failed',
+  'cancelled',
+  'conflicted',
+  'undoing',
+  'undone',
+]);
+
+export function isFieldJobStatusKnown(value: string): boolean {
+  return FieldJobStatusKnown.has(value);
 }
 
 export type GetAnalyticsSummaryPurpose = 'all' | 'transactional' | 'marketing' | (string & {});
@@ -1206,6 +2780,41 @@ export interface InboundEmailListResponse {
   nextCursor?: string;
 }
 
+export interface IntegrationContext {
+  apiKey: IntegrationContextApiKeyObject;
+  capabilities: ConnectorCapabilityGrant[];
+  domainRestrictions: Record<string, string[]>;
+  scopes: PermissionGrant[];
+  workspace: IntegrationContextWorkspaceObject;
+}
+
+export interface IntegrationContextApiKeyObject {
+  environment: IntegrationContextApiKeyObjectEnvironment;
+  id: string;
+  name: string;
+}
+
+export type IntegrationContextApiKeyObjectEnvironment = 'live' | 'test' | (string & {});
+
+export const IntegrationContextApiKeyObjectEnvironmentValues = {
+  Live: 'live',
+  Test: 'test',
+} as const;
+
+export const IntegrationContextApiKeyObjectEnvironmentKnown: ReadonlySet<string> = new Set([
+  'live',
+  'test',
+]);
+
+export function isIntegrationContextApiKeyObjectEnvironmentKnown(value: string): boolean {
+  return IntegrationContextApiKeyObjectEnvironmentKnown.has(value);
+}
+
+export interface IntegrationContextWorkspaceObject {
+  id: string;
+  name: string;
+}
+
 export type ListContactsEngagementTier = 'no_data' | 'new' | 'engaged' | 'at_risk' | 'inactive' | 'cold' | (string & {});
 
 export const ListContactsEngagementTierValues = {
@@ -1230,18 +2839,20 @@ export function isListContactsEngagementTierKnown(value: string): boolean {
   return ListContactsEngagementTierKnown.has(value);
 }
 
-export type ListContactsStatus = 'subscribed' | 'unsubscribed' | 'cleaned' | (string & {});
+export type ListContactsStatus = 'subscribed' | 'unsubscribed' | 'cleaned' | 'bounced' | (string & {});
 
 export const ListContactsStatusValues = {
   Subscribed: 'subscribed',
   Unsubscribed: 'unsubscribed',
   Cleaned: 'cleaned',
+  Bounced: 'bounced',
 } as const;
 
 export const ListContactsStatusKnown: ReadonlySet<string> = new Set([
   'subscribed',
   'unsubscribed',
   'cleaned',
+  'bounced',
 ]);
 
 export function isListContactsStatusKnown(value: string): boolean {
@@ -1367,17 +2978,78 @@ export interface MailboxAddressValue {
   name?: string;
 }
 
+export type MailboxProvider = 'gmail' | 'microsoft' | 'yahoo' | 'apple' | 'proton' | 'zoho' | 'gmx' | 'wp' | 'onet' | 'interia' | 'mailru' | 'yandex' | 'orange' | 'free' | 'sfr' | 'laposte' | 'tonline' | 'seznam' | 'italiaonline' | 'comcast' | 'other' | (string & {});
+
+export const MailboxProviderValues = {
+  Gmail: 'gmail',
+  Microsoft: 'microsoft',
+  Yahoo: 'yahoo',
+  Apple: 'apple',
+  Proton: 'proton',
+  Zoho: 'zoho',
+  Gmx: 'gmx',
+  Wp: 'wp',
+  Onet: 'onet',
+  Interia: 'interia',
+  Mailru: 'mailru',
+  Yandex: 'yandex',
+  Orange: 'orange',
+  Free: 'free',
+  Sfr: 'sfr',
+  Laposte: 'laposte',
+  Tonline: 'tonline',
+  Seznam: 'seznam',
+  Italiaonline: 'italiaonline',
+  Comcast: 'comcast',
+  Other: 'other',
+} as const;
+
+export const MailboxProviderKnown: ReadonlySet<string> = new Set([
+  'gmail',
+  'microsoft',
+  'yahoo',
+  'apple',
+  'proton',
+  'zoho',
+  'gmx',
+  'wp',
+  'onet',
+  'interia',
+  'mailru',
+  'yandex',
+  'orange',
+  'free',
+  'sfr',
+  'laposte',
+  'tonline',
+  'seznam',
+  'italiaonline',
+  'comcast',
+  'other',
+]);
+
+export function isMailboxProviderKnown(value: string): boolean {
+  return MailboxProviderKnown.has(value);
+}
+
 export type PermissionGrant = string;
 
-export type PermissionScope = 'sending' | 'emails:read' | 'domains:manage' | 'contacts:manage' | 'webhooks:manage' | 'analytics:read' | 'api-keys:manage' | 'suppressions:read' | 'suppressions:manage' | 'templates:read' | 'templates:manage' | 'inbound:read' | 'inbound:manage' | 'broadcasts:read' | 'broadcasts:manage' | 'broadcasts:send' | '*' | (string & {});
+export type PermissionScope = 'sending' | 'emails:read' | 'domains:read' | 'domains:manage' | 'contacts:read' | 'contacts:manage' | 'contacts:export' | 'custom-fields:read' | 'custom-fields:manage' | 'webhooks:read' | 'webhooks:manage' | 'analytics:read' | 'api-keys:read' | 'api-keys:manage' | 'suppressions:read' | 'suppressions:manage' | 'templates:read' | 'templates:manage' | 'inbound:read' | 'inbound:manage' | 'broadcasts:read' | 'broadcasts:manage' | 'broadcasts:send' | 'contact-events:write' | 'contact-events:manage-schema' | '*' | (string & {});
 
 export const PermissionScopeValues = {
   Sending: 'sending',
   EmailsRead: 'emails:read',
+  DomainsRead: 'domains:read',
   DomainsManage: 'domains:manage',
+  ContactsRead: 'contacts:read',
   ContactsManage: 'contacts:manage',
+  ContactsExport: 'contacts:export',
+  CustomFieldsRead: 'custom-fields:read',
+  CustomFieldsManage: 'custom-fields:manage',
+  WebhooksRead: 'webhooks:read',
   WebhooksManage: 'webhooks:manage',
   AnalyticsRead: 'analytics:read',
+  ApiKeysRead: 'api-keys:read',
   ApiKeysManage: 'api-keys:manage',
   SuppressionsRead: 'suppressions:read',
   SuppressionsManage: 'suppressions:manage',
@@ -1388,16 +3060,25 @@ export const PermissionScopeValues = {
   BroadcastsRead: 'broadcasts:read',
   BroadcastsManage: 'broadcasts:manage',
   BroadcastsSend: 'broadcasts:send',
+  ContactEventsWrite: 'contact-events:write',
+  ContactEventsManageSchema: 'contact-events:manage-schema',
   All: '*',
 } as const;
 
 export const PermissionScopeKnown: ReadonlySet<string> = new Set([
   'sending',
   'emails:read',
+  'domains:read',
   'domains:manage',
+  'contacts:read',
   'contacts:manage',
+  'contacts:export',
+  'custom-fields:read',
+  'custom-fields:manage',
+  'webhooks:read',
   'webhooks:manage',
   'analytics:read',
+  'api-keys:read',
   'api-keys:manage',
   'suppressions:read',
   'suppressions:manage',
@@ -1408,11 +3089,18 @@ export const PermissionScopeKnown: ReadonlySet<string> = new Set([
   'broadcasts:read',
   'broadcasts:manage',
   'broadcasts:send',
+  'contact-events:write',
+  'contact-events:manage-schema',
   '*',
 ]);
 
 export function isPermissionScopeKnown(value: string): boolean {
   return PermissionScopeKnown.has(value);
+}
+
+export interface PreferenceLink {
+  expiresAt: Date;
+  url: string;
 }
 
 export interface PreflightOptions {
@@ -1424,6 +3112,24 @@ export interface PreflightResult {
   spamAction?: string;
   spamScore?: number;
   validationErrors?: APIErrorDetail[];
+}
+
+export interface SendingCapacity {
+  expectedToExpire: number;
+  expiresAfterHours: number;
+  providers: SendingCapacityProvider[];
+  sentBy: Date | null;
+  waiting: number;
+}
+
+export interface SendingCapacityProvider {
+  expectedToExpire: number;
+  level: number;
+  provider: string;
+  sending: boolean;
+  sentBy: Date | null;
+  sentLast24Hours: number;
+  waiting: number;
 }
 
 export type SpamAction = 'no_action' | 'greylist' | 'add_header' | 'rewrite_subject' | 'soft_reject' | 'reject' | 'discard' | 'quarantine' | (string & {});
@@ -1525,7 +3231,13 @@ export interface Suppression {
   createdAt: Date;
   email: string;
   id: string;
+  origin: SuppressionOrigin | null;
   reason: SuppressionReason;
+  scope: SuppressionScope;
+  source: ConsentSource | null;
+  suppressedUntil: Date | null;
+  temporary: boolean;
+  updatedAt: Date;
 }
 
 export interface SuppressionCreate {
@@ -1535,9 +3247,16 @@ export interface SuppressionCreate {
 export interface SuppressionDetail {
   email: string;
   suppressed: boolean;
+  suppressions: SuppressionRecord[];
   bounceHistory?: BounceHistoryEntry[];
   createdAt?: Date;
+  origin?: SuppressionOrigin | null;
   reason?: SuppressionDetailReason;
+  scope?: SuppressionScope;
+  source?: ConsentSource | null;
+  suppressedUntil?: Date | null;
+  temporary?: boolean;
+  updatedAt?: Date;
 }
 
 export type SuppressionDetailReason = 'hard_bounce' | 'soft_bounce' | 'complaint' | 'manual' | 'unsubscribe' | 'cleaned' | (string & {});
@@ -1564,10 +3283,61 @@ export function isSuppressionDetailReasonKnown(value: string): boolean {
   return SuppressionDetailReasonKnown.has(value);
 }
 
+export interface SuppressionEventData {
+  email: string;
+  origin: SuppressionOrigin | null;
+  reason: SuppressionEventDataReason;
+  scope: SuppressionScope;
+  source: ConsentSource | null;
+  temporary: boolean;
+  createdAt?: Date;
+  suppressedUntil?: Date;
+}
+
+export type SuppressionEventDataReason = 'hard_bounce' | 'soft_bounce' | 'complaint' | 'manual' | 'unsubscribe' | 'cleaned' | (string & {});
+
+export const SuppressionEventDataReasonValues = {
+  HardBounce: 'hard_bounce',
+  SoftBounce: 'soft_bounce',
+  Complaint: 'complaint',
+  Manual: 'manual',
+  Unsubscribe: 'unsubscribe',
+  Cleaned: 'cleaned',
+} as const;
+
+export const SuppressionEventDataReasonKnown: ReadonlySet<string> = new Set([
+  'hard_bounce',
+  'soft_bounce',
+  'complaint',
+  'manual',
+  'unsubscribe',
+  'cleaned',
+]);
+
+export function isSuppressionEventDataReasonKnown(value: string): boolean {
+  return SuppressionEventDataReasonKnown.has(value);
+}
+
 export interface SuppressionListResponse {
   data: Suppression[];
   hasMore: boolean;
   nextCursor?: string;
+}
+
+export type SuppressionOrigin = 'workspace' | 'recipient' | (string & {});
+
+export const SuppressionOriginValues = {
+  Workspace: 'workspace',
+  Recipient: 'recipient',
+} as const;
+
+export const SuppressionOriginKnown: ReadonlySet<string> = new Set([
+  'workspace',
+  'recipient',
+]);
+
+export function isSuppressionOriginKnown(value: string): boolean {
+  return SuppressionOriginKnown.has(value);
 }
 
 export type SuppressionReason = 'hard_bounce' | 'soft_bounce' | 'complaint' | 'manual' | 'unsubscribe' | 'cleaned' | (string & {});
@@ -1592,6 +3362,57 @@ export const SuppressionReasonKnown: ReadonlySet<string> = new Set([
 
 export function isSuppressionReasonKnown(value: string): boolean {
   return SuppressionReasonKnown.has(value);
+}
+
+export interface SuppressionRecord {
+  createdAt: Date;
+  origin: SuppressionOrigin | null;
+  reason: SuppressionRecordReason;
+  scope: SuppressionScope;
+  source: ConsentSource | null;
+  suppressedUntil: Date | null;
+  temporary: boolean;
+  updatedAt: Date;
+}
+
+export type SuppressionRecordReason = 'hard_bounce' | 'soft_bounce' | 'complaint' | 'manual' | 'unsubscribe' | 'cleaned' | (string & {});
+
+export const SuppressionRecordReasonValues = {
+  HardBounce: 'hard_bounce',
+  SoftBounce: 'soft_bounce',
+  Complaint: 'complaint',
+  Manual: 'manual',
+  Unsubscribe: 'unsubscribe',
+  Cleaned: 'cleaned',
+} as const;
+
+export const SuppressionRecordReasonKnown: ReadonlySet<string> = new Set([
+  'hard_bounce',
+  'soft_bounce',
+  'complaint',
+  'manual',
+  'unsubscribe',
+  'cleaned',
+]);
+
+export function isSuppressionRecordReasonKnown(value: string): boolean {
+  return SuppressionRecordReasonKnown.has(value);
+}
+
+export type SuppressionScope = 'all' | 'marketing' | (string & {});
+
+export const SuppressionScopeValues = {
+  All: 'all',
+  Marketing: 'marketing',
+} as const;
+
+export const SuppressionScopeKnown: ReadonlySet<string> = new Set([
+  'all',
+  'marketing',
+]);
+
+export function isSuppressionScopeKnown(value: string): boolean {
+  return SuppressionScopeKnown.has(value);
 }
 
 export interface Tag {
@@ -1721,6 +3542,7 @@ export interface Webhook {
   events: WebhookEventType[];
   id: string;
   url: string;
+  customFieldIds?: string[];
   description?: string;
   disabledAt?: Date | null;
   disabledReason?: string | null;
@@ -1740,6 +3562,7 @@ export interface WebhookBulkReplayResponse {
 export interface WebhookCreateRequest {
   events: WebhookEventType[];
   url: string;
+  customFieldIds?: string[];
   description?: string;
   domainIds?: string[];
   secret?: string;
@@ -1752,6 +3575,7 @@ export interface WebhookCreateResponse {
   id: string;
   secret: string;
   url: string;
+  customFieldIds?: string[];
   description?: string;
   domainIds?: string[];
   updatedAt?: Date;
@@ -1796,7 +3620,7 @@ export function isWebhookDeliveryLogStatusKnown(value: string): boolean {
   return WebhookDeliveryLogStatusKnown.has(value);
 }
 
-export type WebhookEventType = 'email.sent' | 'email.delivered' | 'email.bounced' | 'email.opened' | 'email.clicked' | 'email.complained' | 'email.failed' | 'email.delayed' | 'email.cancelled' | 'email.received' | 'email.return_path_reply' | 'domain.verified' | 'domain.verification_failed' | 'tracking_domain.verified' | 'tracking_domain.verification_failed' | 'campaign.started' | 'campaign.paused' | 'campaign.resumed' | 'campaign.completed' | 'campaign.cancelled' | 'campaign.auto_paused' | 'contact.status_changed' | 'contact.import_completed' | 'suppression.created' | 'suppression.removed' | (string & {});
+export type WebhookEventType = 'email.sent' | 'email.delivered' | 'email.bounced' | 'email.opened' | 'email.clicked' | 'email.complained' | 'email.failed' | 'email.delayed' | 'email.cancelled' | 'email.received' | 'email.return_path_reply' | 'email.address_changed' | 'domain.verified' | 'domain.verification_failed' | 'domain.records_drifted' | 'tracking_domain.verified' | 'tracking_domain.verification_failed' | 'campaign.started' | 'campaign.paused' | 'campaign.resumed' | 'campaign.completed' | 'campaign.cancelled' | 'campaign.auto_paused' | 'contact.status_changed' | 'contact.import_completed' | 'contact.fields_changed' | 'suppression.created' | 'suppression.removed' | (string & {});
 
 export const WebhookEventTypeValues = {
   EmailSent: 'email.sent',
@@ -1810,8 +3634,10 @@ export const WebhookEventTypeValues = {
   EmailCancelled: 'email.cancelled',
   EmailReceived: 'email.received',
   EmailReturnPathReply: 'email.return_path_reply',
+  EmailAddressChanged: 'email.address_changed',
   DomainVerified: 'domain.verified',
   DomainVerificationFailed: 'domain.verification_failed',
+  DomainRecordsDrifted: 'domain.records_drifted',
   TrackingDomainVerified: 'tracking_domain.verified',
   TrackingDomainVerificationFailed: 'tracking_domain.verification_failed',
   CampaignStarted: 'campaign.started',
@@ -1822,6 +3648,7 @@ export const WebhookEventTypeValues = {
   CampaignAutoPaused: 'campaign.auto_paused',
   ContactStatusChanged: 'contact.status_changed',
   ContactImportCompleted: 'contact.import_completed',
+  ContactFieldsChanged: 'contact.fields_changed',
   SuppressionCreated: 'suppression.created',
   SuppressionRemoved: 'suppression.removed',
 } as const;
@@ -1838,8 +3665,10 @@ export const WebhookEventTypeKnown: ReadonlySet<string> = new Set([
   'email.cancelled',
   'email.received',
   'email.return_path_reply',
+  'email.address_changed',
   'domain.verified',
   'domain.verification_failed',
+  'domain.records_drifted',
   'tracking_domain.verified',
   'tracking_domain.verification_failed',
   'campaign.started',
@@ -1850,6 +3679,7 @@ export const WebhookEventTypeKnown: ReadonlySet<string> = new Set([
   'campaign.auto_paused',
   'contact.status_changed',
   'contact.import_completed',
+  'contact.fields_changed',
   'suppression.created',
   'suppression.removed',
 ]);
@@ -1871,6 +3701,7 @@ export interface WebhookRotateSecretResponse {
 
 export interface WebhookUpdateRequest {
   active?: boolean;
+  customFieldIds?: string[];
   description?: string;
   domainIds?: string[];
   events?: WebhookEventType[];

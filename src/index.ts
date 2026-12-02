@@ -7,6 +7,7 @@ import type { AttachmentResponse } from './generated/models.ts';
 import type { RawContent } from './overrides/inbound.ts';
 import type { EpostixTransport } from './core/transport.ts';
 import { uploadAttachment } from './overrides/attachments.ts';
+import { downloadContactExport } from './overrides/contacts.ts';
 import { getInboundEmailRaw, getInboundEmailRawBytes } from './overrides/inbound.ts';
 
 export class Epostix {
@@ -28,7 +29,11 @@ export class Epostix {
   };
   readonly analytics: Resources['analytics'];
   readonly broadcasts: Resources['broadcasts'];
-  readonly contacts: Resources['contacts'];
+  readonly contacts: Resources['contacts'] & {
+    downloadContactExport(exportId: string, options?: RequestOptions): Promise<RawContent>;
+  };
+  readonly customFields: Resources['customFields'];
+  readonly contactEvents: Resources['contactEvents'];
   readonly tags: Resources['tags'];
   readonly suppressions: Resources['suppressions'];
   readonly webhooks: Resources['webhooks'];
@@ -70,7 +75,14 @@ export class Epostix {
     });
     this.analytics = resources.analytics;
     this.broadcasts = resources.broadcasts;
-    this.contacts = resources.contacts;
+    this.contacts = Object.assign(resources.contacts, {
+      downloadContactExport: (
+        exportId: string,
+        options?: Parameters<typeof downloadContactExport>[2],
+      ) => downloadContactExport(this.transport, exportId, options),
+    });
+    this.customFields = resources.customFields;
+    this.contactEvents = resources.contactEvents;
     this.tags = resources.tags;
     this.suppressions = resources.suppressions;
     this.webhooks = resources.webhooks;

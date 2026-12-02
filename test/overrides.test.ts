@@ -47,6 +47,17 @@ test('the raw byte cap is required and enforced', async () => {
   );
 });
 
+test('the export file streams from its own path', async () => {
+  const seen: Seen[] = [];
+  const api = client(seen, new TextEncoder().encode('email\na@example.com\n'));
+
+  const file = await api.contacts.downloadContactExport('exp_1');
+  const content = await new Response(file.body).text();
+
+  assert.match(seen[0].url, /\/contacts\/exports\/exp_1\/file$/);
+  assert.equal(content, 'email\na@example.com\n');
+});
+
 test('an oversize upload never reaches the network', async () => {
   const seen: Seen[] = [];
   const api = client(seen, new Uint8Array(0));

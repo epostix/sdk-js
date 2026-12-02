@@ -69,6 +69,13 @@ export class ApiKeysResource {
     }, options);
   }
 
+  async getIntegrationContext(options?: RequestOptions): Promise<models.IntegrationContext> {
+    return this.transport.execute(operations.getIntegrationContext, {
+      encode: undefined,
+      decode: codecs.codecIntegrationContext,
+    }, options);
+  }
+
   async listApiKeys(params?: ListApiKeysParams, options?: RequestOptions): Promise<models.APIKeyListResponse> {
     return this.transport.execute(operations.listAPIKeys, {
       query: params,

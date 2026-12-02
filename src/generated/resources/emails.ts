@@ -93,7 +93,7 @@ export class EmailsResource {
     }, options);
   }
 
-  async resendEmail(emailId: string, options?: RequestOptions): Promise<models.Email> {
+  async resendEmail(emailId: string, options?: IdempotentRequestOptions): Promise<models.Email> {
     return this.transport.execute(operations.resendEmail, {
       path: [emailId],
       encode: undefined,
