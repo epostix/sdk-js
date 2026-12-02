@@ -1810,8 +1810,7 @@ export interface CustomFieldListResponse {
   nextCursor?: string;
 }
 
-export interface CustomFieldMembership {
-}
+export type CustomFieldMembership = JsonValue;
 
 export type CustomFieldOperation = 'update' | 'archive' | 'restore' | 'add_option' | 'update_option' | 'retire_option' | 'reorder_options' | 'add_child' | (string & {});
 
@@ -1914,8 +1913,7 @@ export interface CustomFieldSource {
   stale: boolean | null;
 }
 
-export interface CustomFieldSources {
-}
+export type CustomFieldSources = Record<string, CustomFieldSource>;
 
 export interface CustomFieldSourceWrite {
   observedAt?: Date;
@@ -1923,8 +1921,7 @@ export interface CustomFieldSourceWrite {
   revision?: number;
 }
 
-export interface CustomFieldSourceWrites {
-}
+export type CustomFieldSourceWrites = Record<string, CustomFieldSourceWrite>;
 
 export type CustomFieldType = 'short_text' | 'long_text' | 'integer' | 'decimal' | 'boolean' | 'date' | 'datetime' | 'birthday' | 'single_select' | 'multiselect' | 'url' | 'scalar_list' | 'object' | 'repeatable_object' | (string & {});
 
@@ -1985,8 +1982,7 @@ export interface CustomFieldUsage {
   warningPercent: number;
 }
 
-export interface CustomFieldValues {
-}
+export type CustomFieldValues = JsonValue;
 
 export interface DnsRecord {
   host: string;

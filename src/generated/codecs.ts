@@ -447,8 +447,8 @@ const fieldsContact: FieldSpec[] = [
   { wire: 'tags', name: 'tags', codec: () => arrayOf(codecTag), required: true, nullable: false },
   { wire: 'updated_at', name: 'updatedAt', codec: () => dateTime, required: true, nullable: false },
   { wire: 'campaigns_received_count', name: 'campaignsReceivedCount', codec: () => passthrough, required: false, nullable: false },
-  { wire: 'custom_field_sources', name: 'customFieldSources', codec: () => codecCustomFieldSources, required: false, nullable: false },
-  { wire: 'custom_fields', name: 'customFields', codec: () => codecCustomFieldValues, required: false, nullable: false },
+  { wire: 'custom_field_sources', name: 'customFieldSources', codec: () => mapOf(codecCustomFieldSource), required: false, nullable: false },
+  { wire: 'custom_fields', name: 'customFields', codec: () => passthrough, required: false, nullable: false },
   { wire: 'last_activity_at', name: 'lastActivityAt', codec: () => dateTime, required: false, nullable: true },
   { wire: 'name', name: 'name', codec: () => passthrough, required: false, nullable: false },
   { wire: 'status_changed_at', name: 'statusChangedAt', codec: () => dateTime, required: false, nullable: true },
@@ -464,10 +464,10 @@ export const codecContact: Codec<models.Contact> = {
 
 const fieldsContactCreate: FieldSpec[] = [
   { wire: 'email', name: 'email', codec: () => passthrough, required: true, nullable: false },
-  { wire: 'custom_field_sources', name: 'customFieldSources', codec: () => codecCustomFieldSourceWrites, required: false, nullable: false },
-  { wire: 'custom_fields', name: 'customFields', codec: () => codecCustomFieldValues, required: false, nullable: false },
-  { wire: 'custom_fields_add', name: 'customFieldsAdd', codec: () => codecCustomFieldMembership, required: false, nullable: false },
-  { wire: 'custom_fields_remove', name: 'customFieldsRemove', codec: () => codecCustomFieldMembership, required: false, nullable: false },
+  { wire: 'custom_field_sources', name: 'customFieldSources', codec: () => mapOf(codecCustomFieldSourceWrite), required: false, nullable: false },
+  { wire: 'custom_fields', name: 'customFields', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'custom_fields_add', name: 'customFieldsAdd', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'custom_fields_remove', name: 'customFieldsRemove', codec: () => passthrough, required: false, nullable: false },
   { wire: 'name', name: 'name', codec: () => passthrough, required: false, nullable: false },
   { wire: 'tag_ids', name: 'tagIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
 ];
@@ -1090,10 +1090,10 @@ export const codecContactStatusSourceObject: Codec<models.ContactStatusSourceObj
 
 const fieldsContactUpdate: FieldSpec[] = [
   { wire: 'add_tag_ids', name: 'addTagIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
-  { wire: 'custom_field_sources', name: 'customFieldSources', codec: () => codecCustomFieldSourceWrites, required: false, nullable: false },
-  { wire: 'custom_fields', name: 'customFields', codec: () => codecCustomFieldValues, required: false, nullable: false },
-  { wire: 'custom_fields_add', name: 'customFieldsAdd', codec: () => codecCustomFieldMembership, required: false, nullable: false },
-  { wire: 'custom_fields_remove', name: 'customFieldsRemove', codec: () => codecCustomFieldMembership, required: false, nullable: false },
+  { wire: 'custom_field_sources', name: 'customFieldSources', codec: () => mapOf(codecCustomFieldSourceWrite), required: false, nullable: false },
+  { wire: 'custom_fields', name: 'customFields', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'custom_fields_add', name: 'customFieldsAdd', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'custom_fields_remove', name: 'customFieldsRemove', codec: () => passthrough, required: false, nullable: false },
   { wire: 'name', name: 'name', codec: () => passthrough, required: false, nullable: false },
   { wire: 'remove_tag_ids', name: 'removeTagIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
   { wire: 'tag_ids', name: 'tagIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
@@ -1106,10 +1106,10 @@ export const codecContactUpdate: Codec<models.ContactUpdate> = {
 
 const fieldsContactUpsert: FieldSpec[] = [
   { wire: 'add_tag_ids', name: 'addTagIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
-  { wire: 'custom_field_sources', name: 'customFieldSources', codec: () => codecCustomFieldSourceWrites, required: false, nullable: false },
-  { wire: 'custom_fields', name: 'customFields', codec: () => codecCustomFieldValues, required: false, nullable: false },
-  { wire: 'custom_fields_add', name: 'customFieldsAdd', codec: () => codecCustomFieldMembership, required: false, nullable: false },
-  { wire: 'custom_fields_remove', name: 'customFieldsRemove', codec: () => codecCustomFieldMembership, required: false, nullable: false },
+  { wire: 'custom_field_sources', name: 'customFieldSources', codec: () => mapOf(codecCustomFieldSourceWrite), required: false, nullable: false },
+  { wire: 'custom_fields', name: 'customFields', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'custom_fields_add', name: 'customFieldsAdd', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'custom_fields_remove', name: 'customFieldsRemove', codec: () => passthrough, required: false, nullable: false },
   { wire: 'name', name: 'name', codec: () => passthrough, required: false, nullable: false },
   { wire: 'remove_tag_ids', name: 'removeTagIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
   { wire: 'tag_ids', name: 'tagIds', codec: () => arrayOf(passthrough), required: false, nullable: false },
@@ -1326,14 +1326,6 @@ export const codecCustomFieldListResponse: Codec<models.CustomFieldListResponse>
   decode: (value) => decodeObject(value, fieldsCustomFieldListResponse) as unknown as models.CustomFieldListResponse,
 };
 
-const fieldsCustomFieldMembership: FieldSpec[] = [
-];
-
-export const codecCustomFieldMembership: Codec<models.CustomFieldMembership> = {
-  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldMembership),
-  decode: (value) => decodeObject(value, fieldsCustomFieldMembership) as unknown as models.CustomFieldMembership,
-};
-
 const fieldsCustomFieldOption: FieldSpec[] = [
   { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
   { wire: 'key', name: 'key', codec: () => passthrough, required: true, nullable: false },
@@ -1422,14 +1414,6 @@ export const codecCustomFieldSource: Codec<models.CustomFieldSource> = {
   decode: (value) => decodeObject(value, fieldsCustomFieldSource) as unknown as models.CustomFieldSource,
 };
 
-const fieldsCustomFieldSources: FieldSpec[] = [
-];
-
-export const codecCustomFieldSources: Codec<models.CustomFieldSources> = {
-  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldSources),
-  decode: (value) => decodeObject(value, fieldsCustomFieldSources) as unknown as models.CustomFieldSources,
-};
-
 const fieldsCustomFieldSourceWrite: FieldSpec[] = [
   { wire: 'observed_at', name: 'observedAt', codec: () => dateTime, required: false, nullable: false },
   { wire: 'ownership_version', name: 'ownershipVersion', codec: () => passthrough, required: false, nullable: false },
@@ -1439,14 +1423,6 @@ const fieldsCustomFieldSourceWrite: FieldSpec[] = [
 export const codecCustomFieldSourceWrite: Codec<models.CustomFieldSourceWrite> = {
   encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldSourceWrite),
   decode: (value) => decodeObject(value, fieldsCustomFieldSourceWrite) as unknown as models.CustomFieldSourceWrite,
-};
-
-const fieldsCustomFieldSourceWrites: FieldSpec[] = [
-];
-
-export const codecCustomFieldSourceWrites: Codec<models.CustomFieldSourceWrites> = {
-  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldSourceWrites),
-  decode: (value) => decodeObject(value, fieldsCustomFieldSourceWrites) as unknown as models.CustomFieldSourceWrites,
 };
 
 const fieldsCustomFieldUpdate: FieldSpec[] = [
@@ -1476,14 +1452,6 @@ const fieldsCustomFieldUsage: FieldSpec[] = [
 export const codecCustomFieldUsage: Codec<models.CustomFieldUsage> = {
   encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldUsage),
   decode: (value) => decodeObject(value, fieldsCustomFieldUsage) as unknown as models.CustomFieldUsage,
-};
-
-const fieldsCustomFieldValues: FieldSpec[] = [
-];
-
-export const codecCustomFieldValues: Codec<models.CustomFieldValues> = {
-  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsCustomFieldValues),
-  decode: (value) => decodeObject(value, fieldsCustomFieldValues) as unknown as models.CustomFieldValues,
 };
 
 const fieldsDnsRecord: FieldSpec[] = [
@@ -1871,9 +1839,9 @@ export const codecFieldJobCreate: Codec<models.FieldJobCreate> = {
 
 const fieldsFieldJobItem: FieldSpec[] = [
   { wire: 'contact_id', name: 'contactId', codec: () => passthrough, required: false, nullable: false },
-  { wire: 'custom_fields', name: 'customFields', codec: () => codecCustomFieldValues, required: false, nullable: false },
-  { wire: 'custom_fields_add', name: 'customFieldsAdd', codec: () => codecCustomFieldMembership, required: false, nullable: false },
-  { wire: 'custom_fields_remove', name: 'customFieldsRemove', codec: () => codecCustomFieldMembership, required: false, nullable: false },
+  { wire: 'custom_fields', name: 'customFields', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'custom_fields_add', name: 'customFieldsAdd', codec: () => passthrough, required: false, nullable: false },
+  { wire: 'custom_fields_remove', name: 'customFieldsRemove', codec: () => passthrough, required: false, nullable: false },
   { wire: 'email', name: 'email', codec: () => passthrough, required: false, nullable: false },
 ];
 
