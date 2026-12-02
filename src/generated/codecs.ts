@@ -453,7 +453,7 @@ const fieldsContact: FieldSpec[] = [
   { wire: 'name', name: 'name', codec: () => passthrough, required: false, nullable: false },
   { wire: 'status_changed_at', name: 'statusChangedAt', codec: () => dateTime, required: false, nullable: true },
   { wire: 'status_reason', name: 'statusReason', codec: () => passthrough, required: false, nullable: true },
-  { wire: 'status_source', name: 'statusSource', codec: () => codecContactStatusSourceObject, required: false, nullable: true },
+  { wire: 'status_source', name: 'statusSource', codec: () => passthrough, required: false, nullable: true },
   { wire: 'suppressions', name: 'suppressions', codec: () => arrayOf(codecSuppressionRecord), required: false, nullable: false },
 ];
 
@@ -1063,29 +1063,13 @@ const fieldsContactStatusChangedEventData: FieldSpec[] = [
   { wire: 'previous_status', name: 'previousStatus', codec: () => passthrough, required: true, nullable: true },
   { wire: 'reason', name: 'reason', codec: () => passthrough, required: true, nullable: true },
   { wire: 'sequence', name: 'sequence', codec: () => passthrough, required: true, nullable: false },
-  { wire: 'source', name: 'source', codec: () => codecContactStatusChangedEventDataSourceObject, required: true, nullable: true },
+  { wire: 'source', name: 'source', codec: () => passthrough, required: true, nullable: true },
   { wire: 'status', name: 'status', codec: () => passthrough, required: true, nullable: false },
 ];
 
 export const codecContactStatusChangedEventData: Codec<models.ContactStatusChangedEventData> = {
   encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactStatusChangedEventData),
   decode: (value) => decodeObject(value, fieldsContactStatusChangedEventData) as unknown as models.ContactStatusChangedEventData,
-};
-
-const fieldsContactStatusChangedEventDataSourceObject: FieldSpec[] = [
-];
-
-export const codecContactStatusChangedEventDataSourceObject: Codec<models.ContactStatusChangedEventDataSourceObject> = {
-  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactStatusChangedEventDataSourceObject),
-  decode: (value) => decodeObject(value, fieldsContactStatusChangedEventDataSourceObject) as unknown as models.ContactStatusChangedEventDataSourceObject,
-};
-
-const fieldsContactStatusSourceObject: FieldSpec[] = [
-];
-
-export const codecContactStatusSourceObject: Codec<models.ContactStatusSourceObject> = {
-  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsContactStatusSourceObject),
-  decode: (value) => decodeObject(value, fieldsContactStatusSourceObject) as unknown as models.ContactStatusSourceObject,
 };
 
 const fieldsContactUpdate: FieldSpec[] = [
@@ -2102,10 +2086,10 @@ const fieldsSuppression: FieldSpec[] = [
   { wire: 'created_at', name: 'createdAt', codec: () => dateTime, required: true, nullable: false },
   { wire: 'email', name: 'email', codec: () => passthrough, required: true, nullable: false },
   { wire: 'id', name: 'id', codec: () => passthrough, required: true, nullable: false },
-  { wire: 'origin', name: 'origin', codec: () => codecSuppressionOriginObject, required: true, nullable: true },
+  { wire: 'origin', name: 'origin', codec: () => passthrough, required: true, nullable: true },
   { wire: 'reason', name: 'reason', codec: () => passthrough, required: true, nullable: false },
   { wire: 'scope', name: 'scope', codec: () => passthrough, required: true, nullable: false },
-  { wire: 'source', name: 'source', codec: () => codecSuppressionSourceObject, required: true, nullable: true },
+  { wire: 'source', name: 'source', codec: () => passthrough, required: true, nullable: true },
   { wire: 'suppressed_until', name: 'suppressedUntil', codec: () => dateTime, required: true, nullable: true },
   { wire: 'temporary', name: 'temporary', codec: () => passthrough, required: true, nullable: false },
   { wire: 'updated_at', name: 'updatedAt', codec: () => dateTime, required: true, nullable: false },
@@ -2131,10 +2115,10 @@ const fieldsSuppressionDetail: FieldSpec[] = [
   { wire: 'suppressions', name: 'suppressions', codec: () => arrayOf(codecSuppressionRecord), required: true, nullable: false },
   { wire: 'bounce_history', name: 'bounceHistory', codec: () => arrayOf(codecBounceHistoryEntry), required: false, nullable: false },
   { wire: 'created_at', name: 'createdAt', codec: () => dateTime, required: false, nullable: false },
-  { wire: 'origin', name: 'origin', codec: () => codecSuppressionDetailOriginObject, required: false, nullable: true },
+  { wire: 'origin', name: 'origin', codec: () => passthrough, required: false, nullable: true },
   { wire: 'reason', name: 'reason', codec: () => passthrough, required: false, nullable: false },
   { wire: 'scope', name: 'scope', codec: () => passthrough, required: false, nullable: false },
-  { wire: 'source', name: 'source', codec: () => codecSuppressionDetailSourceObject, required: false, nullable: true },
+  { wire: 'source', name: 'source', codec: () => passthrough, required: false, nullable: true },
   { wire: 'suppressed_until', name: 'suppressedUntil', codec: () => dateTime, required: false, nullable: true },
   { wire: 'temporary', name: 'temporary', codec: () => passthrough, required: false, nullable: false },
   { wire: 'updated_at', name: 'updatedAt', codec: () => dateTime, required: false, nullable: false },
@@ -2145,28 +2129,12 @@ export const codecSuppressionDetail: Codec<models.SuppressionDetail> = {
   decode: (value) => decodeObject(value, fieldsSuppressionDetail) as unknown as models.SuppressionDetail,
 };
 
-const fieldsSuppressionDetailOriginObject: FieldSpec[] = [
-];
-
-export const codecSuppressionDetailOriginObject: Codec<models.SuppressionDetailOriginObject> = {
-  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionDetailOriginObject),
-  decode: (value) => decodeObject(value, fieldsSuppressionDetailOriginObject) as unknown as models.SuppressionDetailOriginObject,
-};
-
-const fieldsSuppressionDetailSourceObject: FieldSpec[] = [
-];
-
-export const codecSuppressionDetailSourceObject: Codec<models.SuppressionDetailSourceObject> = {
-  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionDetailSourceObject),
-  decode: (value) => decodeObject(value, fieldsSuppressionDetailSourceObject) as unknown as models.SuppressionDetailSourceObject,
-};
-
 const fieldsSuppressionEventData: FieldSpec[] = [
   { wire: 'email', name: 'email', codec: () => passthrough, required: true, nullable: false },
-  { wire: 'origin', name: 'origin', codec: () => codecSuppressionEventDataOriginObject, required: true, nullable: true },
+  { wire: 'origin', name: 'origin', codec: () => passthrough, required: true, nullable: true },
   { wire: 'reason', name: 'reason', codec: () => passthrough, required: true, nullable: false },
   { wire: 'scope', name: 'scope', codec: () => passthrough, required: true, nullable: false },
-  { wire: 'source', name: 'source', codec: () => codecSuppressionEventDataSourceObject, required: true, nullable: true },
+  { wire: 'source', name: 'source', codec: () => passthrough, required: true, nullable: true },
   { wire: 'temporary', name: 'temporary', codec: () => passthrough, required: true, nullable: false },
   { wire: 'created_at', name: 'createdAt', codec: () => dateTime, required: false, nullable: false },
   { wire: 'suppressed_until', name: 'suppressedUntil', codec: () => dateTime, required: false, nullable: false },
@@ -2175,22 +2143,6 @@ const fieldsSuppressionEventData: FieldSpec[] = [
 export const codecSuppressionEventData: Codec<models.SuppressionEventData> = {
   encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionEventData),
   decode: (value) => decodeObject(value, fieldsSuppressionEventData) as unknown as models.SuppressionEventData,
-};
-
-const fieldsSuppressionEventDataOriginObject: FieldSpec[] = [
-];
-
-export const codecSuppressionEventDataOriginObject: Codec<models.SuppressionEventDataOriginObject> = {
-  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionEventDataOriginObject),
-  decode: (value) => decodeObject(value, fieldsSuppressionEventDataOriginObject) as unknown as models.SuppressionEventDataOriginObject,
-};
-
-const fieldsSuppressionEventDataSourceObject: FieldSpec[] = [
-];
-
-export const codecSuppressionEventDataSourceObject: Codec<models.SuppressionEventDataSourceObject> = {
-  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionEventDataSourceObject),
-  decode: (value) => decodeObject(value, fieldsSuppressionEventDataSourceObject) as unknown as models.SuppressionEventDataSourceObject,
 };
 
 const fieldsSuppressionListResponse: FieldSpec[] = [
@@ -2204,20 +2156,12 @@ export const codecSuppressionListResponse: Codec<models.SuppressionListResponse>
   decode: (value) => decodeObject(value, fieldsSuppressionListResponse) as unknown as models.SuppressionListResponse,
 };
 
-const fieldsSuppressionOriginObject: FieldSpec[] = [
-];
-
-export const codecSuppressionOriginObject: Codec<models.SuppressionOriginObject> = {
-  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionOriginObject),
-  decode: (value) => decodeObject(value, fieldsSuppressionOriginObject) as unknown as models.SuppressionOriginObject,
-};
-
 const fieldsSuppressionRecord: FieldSpec[] = [
   { wire: 'created_at', name: 'createdAt', codec: () => dateTime, required: true, nullable: false },
-  { wire: 'origin', name: 'origin', codec: () => codecSuppressionRecordOriginObject, required: true, nullable: true },
+  { wire: 'origin', name: 'origin', codec: () => passthrough, required: true, nullable: true },
   { wire: 'reason', name: 'reason', codec: () => passthrough, required: true, nullable: false },
   { wire: 'scope', name: 'scope', codec: () => passthrough, required: true, nullable: false },
-  { wire: 'source', name: 'source', codec: () => codecSuppressionRecordSourceObject, required: true, nullable: true },
+  { wire: 'source', name: 'source', codec: () => passthrough, required: true, nullable: true },
   { wire: 'suppressed_until', name: 'suppressedUntil', codec: () => dateTime, required: true, nullable: true },
   { wire: 'temporary', name: 'temporary', codec: () => passthrough, required: true, nullable: false },
   { wire: 'updated_at', name: 'updatedAt', codec: () => dateTime, required: true, nullable: false },
@@ -2226,30 +2170,6 @@ const fieldsSuppressionRecord: FieldSpec[] = [
 export const codecSuppressionRecord: Codec<models.SuppressionRecord> = {
   encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionRecord),
   decode: (value) => decodeObject(value, fieldsSuppressionRecord) as unknown as models.SuppressionRecord,
-};
-
-const fieldsSuppressionRecordOriginObject: FieldSpec[] = [
-];
-
-export const codecSuppressionRecordOriginObject: Codec<models.SuppressionRecordOriginObject> = {
-  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionRecordOriginObject),
-  decode: (value) => decodeObject(value, fieldsSuppressionRecordOriginObject) as unknown as models.SuppressionRecordOriginObject,
-};
-
-const fieldsSuppressionRecordSourceObject: FieldSpec[] = [
-];
-
-export const codecSuppressionRecordSourceObject: Codec<models.SuppressionRecordSourceObject> = {
-  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionRecordSourceObject),
-  decode: (value) => decodeObject(value, fieldsSuppressionRecordSourceObject) as unknown as models.SuppressionRecordSourceObject,
-};
-
-const fieldsSuppressionSourceObject: FieldSpec[] = [
-];
-
-export const codecSuppressionSourceObject: Codec<models.SuppressionSourceObject> = {
-  encode: (value) => encodeObject(value as unknown as Record<string, unknown>, fieldsSuppressionSourceObject),
-  decode: (value) => decodeObject(value, fieldsSuppressionSourceObject) as unknown as models.SuppressionSourceObject,
 };
 
 const fieldsTag: FieldSpec[] = [

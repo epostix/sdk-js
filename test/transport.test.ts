@@ -279,3 +279,14 @@ test('configuration: the key environment is readable without a network call', ()
   assert.equal(new Epostix({ apiKey: 'tix_test_x' }).keyEnvironment, 'test');
   assert.equal(new Epostix({ apiKey: 'tix_x' }).keyEnvironment, 'unrecognized');
 });
+
+test('If-Match travels as a header, not a query parameter', async () => {
+  const recorded: Recorded[] = [];
+  const api = client(stubFetch([json(200, { id: 'con_1', email: 'a@example.com' })], recorded));
+
+  await api.contacts.updateContact('con_1', {}, { ifMatch: '"3"' });
+
+  const headers = recorded[0].init.headers as Record<string, string>;
+  assert.equal(headers['if-match'], '"3"');
+  assert.equal(new URL(recorded[0].url).search, '');
+});

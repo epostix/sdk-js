@@ -280,7 +280,7 @@ export class ContactsResource {
   async updateContact(contactId: string, body: models.ContactUpdate, params?: UpdateContactParams, options?: RequestOptions): Promise<models.Contact> {
     return this.transport.execute(operations.updateContact, {
       path: [contactId],
-      query: params,
+      headers: { 'if-match': params?.ifMatch },
       body,
       encode: codecs.codecContactUpdate,
       decode: codecs.codecContact,
@@ -290,7 +290,7 @@ export class ContactsResource {
   async upsertContact(email: string, body: models.ContactUpsert, params?: UpsertContactParams, options?: RequestOptions): Promise<models.Contact> {
     return this.transport.execute(operations.upsertContact, {
       path: [email],
-      query: params,
+      headers: { 'if-match': params?.ifMatch },
       body,
       encode: codecs.codecContactUpsert,
       decode: codecs.codecContact,

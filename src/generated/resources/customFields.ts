@@ -79,7 +79,7 @@ export class CustomFieldsResource {
   async activateCustomFieldConstraints(fieldId: string, params?: ActivateCustomFieldConstraintsParams, options?: RequestOptions): Promise<models.CustomField> {
     return this.transport.execute(operations.activateCustomFieldConstraints, {
       path: [fieldId],
-      query: params,
+      headers: { 'if-match': params?.ifMatch },
       encode: undefined,
       decode: codecs.codecCustomField,
     }, options);
@@ -88,7 +88,7 @@ export class CustomFieldsResource {
   async archiveCustomField(fieldId: string, params?: ArchiveCustomFieldParams, options?: RequestOptions): Promise<models.CustomField> {
     return this.transport.execute(operations.archiveCustomField, {
       path: [fieldId],
-      query: params,
+      headers: { 'if-match': params?.ifMatch },
       encode: undefined,
       decode: codecs.codecCustomField,
     }, options);
@@ -97,7 +97,7 @@ export class CustomFieldsResource {
   async cancelCustomFieldConstraints(fieldId: string, params?: CancelCustomFieldConstraintsParams, options?: RequestOptions): Promise<models.CustomField> {
     return this.transport.execute(operations.cancelCustomFieldConstraints, {
       path: [fieldId],
-      query: params,
+      headers: { 'if-match': params?.ifMatch },
       encode: undefined,
       decode: codecs.codecCustomField,
     }, options);
@@ -114,7 +114,7 @@ export class CustomFieldsResource {
   async createCustomFieldChild(fieldId: string, body: models.CustomFieldChildAdd, params?: CreateCustomFieldChildParams, options?: RequestOptions): Promise<models.CustomField> {
     return this.transport.execute(operations.createCustomFieldChild, {
       path: [fieldId],
-      query: params,
+      headers: { 'if-match': params?.ifMatch },
       body,
       encode: codecs.codecCustomFieldChildAdd,
       decode: codecs.codecCustomField,
@@ -124,7 +124,7 @@ export class CustomFieldsResource {
   async createCustomFieldOption(fieldId: string, body: models.CustomFieldOptionCreate, params?: CreateCustomFieldOptionParams, options?: RequestOptions): Promise<models.CustomField> {
     return this.transport.execute(operations.createCustomFieldOption, {
       path: [fieldId],
-      query: params,
+      headers: { 'if-match': params?.ifMatch },
       body,
       encode: codecs.codecCustomFieldOptionCreate,
       decode: codecs.codecCustomField,
@@ -200,7 +200,7 @@ export class CustomFieldsResource {
   async reorderCustomFieldOptions(fieldId: string, body: models.CustomFieldOptionOrder, params?: ReorderCustomFieldOptionsParams, options?: RequestOptions): Promise<models.CustomField> {
     return this.transport.execute(operations.reorderCustomFieldOptions, {
       path: [fieldId],
-      query: params,
+      headers: { 'if-match': params?.ifMatch },
       body,
       encode: codecs.codecCustomFieldOptionOrder,
       decode: codecs.codecCustomField,
@@ -210,7 +210,7 @@ export class CustomFieldsResource {
   async replaceCustomFieldGrants(fieldId: string, body: models.CustomFieldGrants, params?: ReplaceCustomFieldGrantsParams, options?: RequestOptions): Promise<models.CustomFieldGrants> {
     return this.transport.execute(operations.replaceCustomFieldGrants, {
       path: [fieldId],
-      query: params,
+      headers: { 'if-match': params?.ifMatch },
       body,
       encode: codecs.codecCustomFieldGrants,
       decode: codecs.codecCustomFieldGrants,
@@ -220,7 +220,7 @@ export class CustomFieldsResource {
   async restoreCustomField(fieldId: string, params?: RestoreCustomFieldParams, options?: RequestOptions): Promise<models.CustomField> {
     return this.transport.execute(operations.restoreCustomField, {
       path: [fieldId],
-      query: params,
+      headers: { 'if-match': params?.ifMatch },
       encode: undefined,
       decode: codecs.codecCustomField,
     }, options);
@@ -229,7 +229,7 @@ export class CustomFieldsResource {
   async retireCustomFieldOption(fieldId: string, optionId: string, params?: RetireCustomFieldOptionParams, options?: RequestOptions): Promise<models.CustomField> {
     return this.transport.execute(operations.retireCustomFieldOption, {
       path: [fieldId, optionId],
-      query: params,
+      headers: { 'if-match': params?.ifMatch },
       encode: undefined,
       decode: codecs.codecCustomField,
     }, options);
@@ -238,7 +238,7 @@ export class CustomFieldsResource {
   async updateCustomField(fieldId: string, body: models.CustomFieldUpdate, params?: UpdateCustomFieldParams, options?: RequestOptions): Promise<models.CustomField> {
     return this.transport.execute(operations.updateCustomField, {
       path: [fieldId],
-      query: params,
+      headers: { 'if-match': params?.ifMatch },
       body,
       encode: codecs.codecCustomFieldUpdate,
       decode: codecs.codecCustomField,
@@ -248,7 +248,7 @@ export class CustomFieldsResource {
   async updateCustomFieldOption(fieldId: string, optionId: string, body: models.CustomFieldOptionUpdate, params?: UpdateCustomFieldOptionParams, options?: RequestOptions): Promise<models.CustomField> {
     return this.transport.execute(operations.updateCustomFieldOption, {
       path: [fieldId, optionId],
-      query: params,
+      headers: { 'if-match': params?.ifMatch },
       body,
       encode: codecs.codecCustomFieldOptionUpdate,
       decode: codecs.codecCustomField,

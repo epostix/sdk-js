@@ -47,6 +47,7 @@ export interface QueryParams {
 export interface ExecuteInput {
   path?: readonly string[];
   query?: object | undefined;
+  headers?: Readonly<Record<string, string | undefined>>;
   body?: unknown;
   encode?: Codec<unknown>;
   decode?: Codec<unknown>;
@@ -122,6 +123,16 @@ function buildQuery(query: object | undefined): string {
 
   const text = params.toString();
   return text.length > 0 ? `?${text}` : '';
+}
+
+function presentHeaders(headers: ExecuteInput['headers']): Record<string, string> {
+  const out: Record<string, string> = {};
+
+  for (const [name, value] of Object.entries(headers ?? {})) {
+    if (value !== undefined) out[name] = value;
+  }
+
+  return out;
 }
 
 function serializeQueryValue(value: unknown): string {
@@ -251,6 +262,7 @@ export class EpostixTransport {
         authorization: `Bearer ${this.config.apiKey}`,
         'user-agent': this.config.userAgent,
         ...this.config.defaultHeaders,
+        ...presentHeaders(input.headers),
         ...options?.headers,
       };
 

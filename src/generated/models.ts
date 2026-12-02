@@ -669,7 +669,7 @@ export interface Contact {
   name?: string;
   statusChangedAt?: Date | null;
   statusReason?: string | null;
-  statusSource?: ContactStatusSourceObject | null;
+  statusSource?: ConsentSource | null;
   suppressions?: SuppressionRecord[];
 }
 
@@ -1519,7 +1519,7 @@ export interface ContactStatusChangedEventData {
   previousStatus: ContactStatusChangedEventDataPreviousStatus | null;
   reason: string | null;
   sequence: number;
-  source: ContactStatusChangedEventDataSourceObject | null;
+  source: ConsentSource | null;
   status: ContactStatusChangedEventDataStatus;
 }
 
@@ -1543,9 +1543,6 @@ export function isContactStatusChangedEventDataPreviousStatusKnown(value: string
   return ContactStatusChangedEventDataPreviousStatusKnown.has(value);
 }
 
-export interface ContactStatusChangedEventDataSourceObject {
-}
-
 export type ContactStatusChangedEventDataStatus = 'subscribed' | 'unsubscribed' | 'cleaned' | 'bounced' | (string & {});
 
 export const ContactStatusChangedEventDataStatusValues = {
@@ -1564,9 +1561,6 @@ export const ContactStatusChangedEventDataStatusKnown: ReadonlySet<string> = new
 
 export function isContactStatusChangedEventDataStatusKnown(value: string): boolean {
   return ContactStatusChangedEventDataStatusKnown.has(value);
-}
-
-export interface ContactStatusSourceObject {
 }
 
 export interface ContactUpdate {
@@ -3237,10 +3231,10 @@ export interface Suppression {
   createdAt: Date;
   email: string;
   id: string;
-  origin: SuppressionOriginObject | null;
+  origin: SuppressionOrigin | null;
   reason: SuppressionReason;
   scope: SuppressionScope;
-  source: SuppressionSourceObject | null;
+  source: ConsentSource | null;
   suppressedUntil: Date | null;
   temporary: boolean;
   updatedAt: Date;
@@ -3256,16 +3250,13 @@ export interface SuppressionDetail {
   suppressions: SuppressionRecord[];
   bounceHistory?: BounceHistoryEntry[];
   createdAt?: Date;
-  origin?: SuppressionDetailOriginObject | null;
+  origin?: SuppressionOrigin | null;
   reason?: SuppressionDetailReason;
   scope?: SuppressionScope;
-  source?: SuppressionDetailSourceObject | null;
+  source?: ConsentSource | null;
   suppressedUntil?: Date | null;
   temporary?: boolean;
   updatedAt?: Date;
-}
-
-export interface SuppressionDetailOriginObject {
 }
 
 export type SuppressionDetailReason = 'hard_bounce' | 'soft_bounce' | 'complaint' | 'manual' | 'unsubscribe' | 'cleaned' | (string & {});
@@ -3292,21 +3283,15 @@ export function isSuppressionDetailReasonKnown(value: string): boolean {
   return SuppressionDetailReasonKnown.has(value);
 }
 
-export interface SuppressionDetailSourceObject {
-}
-
 export interface SuppressionEventData {
   email: string;
-  origin: SuppressionEventDataOriginObject | null;
+  origin: SuppressionOrigin | null;
   reason: SuppressionEventDataReason;
   scope: SuppressionScope;
-  source: SuppressionEventDataSourceObject | null;
+  source: ConsentSource | null;
   temporary: boolean;
   createdAt?: Date;
   suppressedUntil?: Date;
-}
-
-export interface SuppressionEventDataOriginObject {
 }
 
 export type SuppressionEventDataReason = 'hard_bounce' | 'soft_bounce' | 'complaint' | 'manual' | 'unsubscribe' | 'cleaned' | (string & {});
@@ -3333,9 +3318,6 @@ export function isSuppressionEventDataReasonKnown(value: string): boolean {
   return SuppressionEventDataReasonKnown.has(value);
 }
 
-export interface SuppressionEventDataSourceObject {
-}
-
 export interface SuppressionListResponse {
   data: Suppression[];
   hasMore: boolean;
@@ -3356,9 +3338,6 @@ export const SuppressionOriginKnown: ReadonlySet<string> = new Set([
 
 export function isSuppressionOriginKnown(value: string): boolean {
   return SuppressionOriginKnown.has(value);
-}
-
-export interface SuppressionOriginObject {
 }
 
 export type SuppressionReason = 'hard_bounce' | 'soft_bounce' | 'complaint' | 'manual' | 'unsubscribe' | 'cleaned' | (string & {});
@@ -3387,16 +3366,13 @@ export function isSuppressionReasonKnown(value: string): boolean {
 
 export interface SuppressionRecord {
   createdAt: Date;
-  origin: SuppressionRecordOriginObject | null;
+  origin: SuppressionOrigin | null;
   reason: SuppressionRecordReason;
   scope: SuppressionScope;
-  source: SuppressionRecordSourceObject | null;
+  source: ConsentSource | null;
   suppressedUntil: Date | null;
   temporary: boolean;
   updatedAt: Date;
-}
-
-export interface SuppressionRecordOriginObject {
 }
 
 export type SuppressionRecordReason = 'hard_bounce' | 'soft_bounce' | 'complaint' | 'manual' | 'unsubscribe' | 'cleaned' | (string & {});
@@ -3423,9 +3399,6 @@ export function isSuppressionRecordReasonKnown(value: string): boolean {
   return SuppressionRecordReasonKnown.has(value);
 }
 
-export interface SuppressionRecordSourceObject {
-}
-
 export type SuppressionScope = 'all' | 'marketing' | (string & {});
 
 export const SuppressionScopeValues = {
@@ -3440,9 +3413,6 @@ export const SuppressionScopeKnown: ReadonlySet<string> = new Set([
 
 export function isSuppressionScopeKnown(value: string): boolean {
   return SuppressionScopeKnown.has(value);
-}
-
-export interface SuppressionSourceObject {
 }
 
 export interface Tag {
